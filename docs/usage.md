@@ -8,7 +8,7 @@ Item actions apply to the current selection; copy and reveal actions respect re-
 
 | Global action | Default |
 | --- | --- |
-| Quick Access | ⇧⌘Space |
+| Quick Access | ⌥⇧Space |
 | Show Keywarden | none |
 
 ### Quick Access

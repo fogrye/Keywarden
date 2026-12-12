@@ -8,8 +8,9 @@ struct KeyCombo: Codable, Equatable, Sendable {
     let modifiers: UInt32
     let keyLabel: String
 
+    /// ⌥⇧Space: ⇧⌘Space belongs to 1Password, and few apps or macOS itself use this one.
     static let quickAccessDefault = KeyCombo(
-        keyCode: UInt32(kVK_Space), modifiers: UInt32(cmdKey | shiftKey), keyLabel: "Space")
+        keyCode: UInt32(kVK_Space), modifiers: UInt32(optionKey | shiftKey), keyLabel: "Space")
 
     init(keyCode: UInt32, modifiers: UInt32, keyLabel: String) {
         self.keyCode = keyCode
