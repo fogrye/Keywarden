@@ -31,9 +31,9 @@ final class GlobalShortcutTests: XCTestCase {
     // MARK: KeyCombo
 
     func testKeyComboFromEvents() throws {
-        let space = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.option, .shift])))
-        XCTAssertEqual(space.display, "⌥⇧Space")
-        XCTAssertEqual(space, .quickAccessDefault)
+        let quick = try XCTUnwrap(KeyCombo(event: try event(kVK_ANSI_K, "k", [.option, .shift])))
+        XCTAssertEqual(quick.display, "⌥⇧K")
+        XCTAssertEqual(quick, .quickAccessDefault)
         let commandSpace = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.command, .shift])))
         XCTAssertEqual(commandSpace.display, "⇧⌘Space")
 
