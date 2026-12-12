@@ -9,6 +9,7 @@ struct SettingsView: View {
     @Bindable var model: VaultModel
     @State var tab: SettingsTab = .security
     var scanner: BrowserScanner = .shared
+    var hotkeys: GlobalHotkeys?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -16,7 +17,7 @@ struct SettingsView: View {
                 SecuritySettings(settings: settings, model: model)
             }
             Tab("Preferences", systemImage: "slider.horizontal.3", value: .preferences) {
-                PreferenceSettings(settings: settings)
+                PreferenceSettings(settings: settings, hotkeys: hotkeys)
             }
             Tab("Browsers", systemImage: "puzzlepiece.extension", value: .browsers) {
                 BrowserSettings(model: model, scanner: scanner)
@@ -196,9 +197,22 @@ private struct PinSheet: View {
 
 private struct PreferenceSettings: View {
     @Bindable var settings: AppSettings
+    let hotkeys: GlobalHotkeys?
 
     var body: some View {
         Form {
+            Section {
+                ShortcutRecorder(
+                    title: "Quick Access", subtitle: "Search the vault from any app.",
+                    combo: $settings.quickAccessShortcut, other: settings.showVaultShortcut,
+                    action: .quickAccess, hotkeys: hotkeys)
+                ShortcutRecorder(
+                    title: "Show Keywarden", subtitle: "Open the vault window.",
+                    combo: $settings.showVaultShortcut, other: settings.quickAccessShortcut,
+                    action: .showVault, hotkeys: hotkeys)
+            } header: {
+                Text("Global Shortcuts")
+            }
             Section {
                 Picker(selection: $settings.clearClipboardSeconds) {
                     ForEach(AppSettings.clipboardChoices, id: \.seconds) { choice in
