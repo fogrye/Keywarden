@@ -18,6 +18,11 @@ struct KeyCombo: Codable, Equatable, Sendable {
         self.keyLabel = keyLabel
     }
 
+    /// The key code and modifiers identify a shortcut; the label depends on the keyboard layout.
+    static func == (lhs: KeyCombo, rhs: KeyCombo) -> Bool {
+        lhs.keyCode == rhs.keyCode && lhs.modifiers == rhs.modifiers
+    }
+
     /// The combo a key-down event spells, or nil when it would hijack typing: a global shortcut
     /// needs ⌘, ⌥ or ⌃, or must be a function key.
     init?(event: NSEvent) {

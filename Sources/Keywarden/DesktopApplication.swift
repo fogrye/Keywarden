@@ -216,6 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.search = ""
         model.show(.all)
         model.select(id)
+        if model.editor == nil { model.focusRequest = .list }
     }
 
     /// Builds the `kw` socket service. Without a signed build or a free socket there is no CLI.
