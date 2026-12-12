@@ -204,6 +204,23 @@ final class QuickAccessTests: XCTestCase {
         XCTAssertFalse(controller.isVisible)
     }
 
+    func testFooterOffersOnlyKeysTheItemSupports() {
+        let none = QuickAccessModel.footer(available: nil, showingFields: false)
+        XCTAssertTrue(none.hasPrefix("⌘O "), none)
+        XCTAssertFalse(none.contains("⌘T"), none)
+
+        let loginWithoutCode = QuickAccessModel.Available(username: true, password: true, code: false, website: true,
+                                                          primary: true, fields: true)
+        let footer = QuickAccessModel.footer(available: loginWithoutCode, showingFields: false)
+        for key in ["↩ ", "⌘U ", "⌘P ", "→ ", "⇧⌘O ", "⌘O "] { XCTAssertTrue(footer.contains(key), "\(key) in \(footer)") }
+        XCTAssertFalse(footer.contains("⌘T"), footer)
+
+        let note = QuickAccessModel.footer(available: .init(primary: true, fields: true), showingFields: false)
+        XCTAssertFalse(note.contains("⌘U") || note.contains("⌘P") || note.contains("⇧⌘O"), note)
+
+        XCTAssertTrue(QuickAccessModel.footer(available: nil, showingFields: true).contains("← "))
+    }
+
     // MARK: Against the server
 
     func testCopiesFromTheBar() async throws {
@@ -244,5 +261,26 @@ final class QuickAccessTests: XCTestCase {
         Reprompt.authenticate = { _ in true }
         await quick.perform(.copyUsername)
         XCTAssertEqual(NSPasteboard.general.string(forType: .string), "admin")
+    }
+
+    func testAvailabilityFollowsTheSelectedItem() async throws {
+        let vault = try await VaultFlowTests.signedIn(try VaultFlowTests.account())
+        let quick = QuickAccessModel(vault: vault)
+
+        func availability(_ query: String) async throws -> QuickAccessModel.Available {
+            quick.query = query
+            let deadline = Date().addingTimeInterval(10)
+            while quick.available == nil, Date() < deadline { try await Task.sleep(for: .milliseconds(20)) }
+            return try XCTUnwrap(quick.available, query)
+        }
+
+        let seed = try await availability("Seed Login")
+        XCTAssertEqual(seed, .init(username: true, password: true, code: true, website: true, primary: true, fields: true))
+        let router = try await availability("Router admin")
+        XCTAssertTrue(router.username && router.password && router.website)
+        XCTAssertFalse(router.code, "no one-time code key on this item")
+        let card = try await availability("Travel Visa")
+        XCTAssertFalse(card.username || card.password || card.code || card.website)
+        XCTAssertTrue(card.primary)
     }
 }
