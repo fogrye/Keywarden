@@ -44,6 +44,7 @@ rm -f "$LOG"
 SOURCE=".build/xcode/Build/Products/Release/$APP_NAME"
 codesign --verify --strict "$SOURCE"
 codesign --verify --strict "$SOURCE/Contents/Helpers/keywarden-native-host"
+codesign --verify --strict "$SOURCE/Contents/Helpers/kw"
 
 # Quit any running copy (it locks the vault on the way out) before replacing the bundle.
 if pgrep -qf "$RUNNING"; then

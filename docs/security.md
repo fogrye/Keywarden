@@ -8,3 +8,19 @@
 - Locking discards decrypted state, drafts, revealed fields and owned clipboard contents.
 - Server errors are logged to stderr (`[keywarden] …`) without request bodies.
 
+## Command line (`kw`)
+
+- Off by default. The switch is stored in the Keychain with the other security settings, so another app running as you can't turn it on.
+- Keywarden answers only a `kw` signed by the same team, checked from the kernel's audit token for the connecting process; `kw` checks the app the same way before sending anything. `kw` has no Keychain access and never sees the master password or the vault key.
+- Approval is per caller. The terminal session and process chain shown in the popup are read from the kernel, not from anything the client sends. The popup never takes keyboard focus, and unanswered requests time out after 90 seconds.
+- `list` and `get` never return concealed values. Items with master password re-prompt always ask again.
+- Approvals are kept in memory only, and dropped when the vault locks, you sign out or the command line is turned off.
+
+Limits:
+
+- An agent or script that can run arbitrary commands in an approved terminal session can repeat an approved request.
+- Masking covers only the command's stdout and stderr, not files it writes or the network.
+- Apps with Accessibility permission could click Approve.
+
+For coding agents, use `kw run` with references in the environment or a `.env` file: the values reach the command but not the agent's transcript.
+

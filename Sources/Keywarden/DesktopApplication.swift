@@ -105,6 +105,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var openVault: (() -> Void)?
     let hotkeys = GlobalHotkeys()
     private(set) var quickAccess: QuickAccessController?
+    private let cliGrants = CLIGrants()
+    private var cliService: CLIService?
+    private var cliApprovals: CLIApprovalCoordinator?
     private var autoLock: AutoLockController?
     private var activityMonitor: Any?
     private var listener: NativeSocketListener?
@@ -147,7 +150,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.onPhaseChange = { [weak self] phase in
             self?.autoLock?.setUnlocked(phase == .unlocked)
             // Locking must discard whatever the bar decrypted.
-            if phase != .unlocked { self?.quickAccess?.model.dropSecrets() }
+            if phase != .unlocked {
+                self?.quickAccess?.model.dropSecrets()
+                self?.cliGrants.revokeAll()
+            }
         }
         autoLock.setUnlocked(model.phase == .unlocked)
         // Firefox requests are answered only once the account identity and preferences are loaded,
@@ -163,6 +169,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         settings.onShortcutsChange = { [weak self] in self?.registerShortcuts() }
         registerShortcuts()
+        settings.onCLIChange = { [weak self] in
+            if self?.settings.cliEnabled == false { self?.cliGrants.revokeAll() }
+        }
+        if !Self.isTestRun { configureCLI() }
         DistributedNotificationCenter.default().addObserver(
             forName: Self.showVaultNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.openVault?() } }
@@ -206,6 +216,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.search = ""
         model.show(.all)
         model.select(id)
+    }
+
+    /// Builds the `kw` socket service. Without a signed build or a free socket there is no CLI.
+    private func configureCLI() {
+        guard let team = try? PeerIdentity.currentTeam(),
+              let socket = try? NativeSocketListener(socket: "cli.sock", lock: "cli.lock") else { return }
+        let approvals = CLIApprovalCoordinator(model: model) { [weak self] in self?.openVault?() }
+        let broker = CLIBroker(model: model, settings: settings, grants: cliGrants) { request in
+            await approvals.authorize(request)
+        }
+        cliApprovals = approvals
+        cliService = CLIService(listener: socket, team: team) { request, caller in
+            await broker.handle(request, from: caller)
+        }
     }
 
     private static var isTestRun: Bool {
@@ -272,6 +296,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Task {
             await model.lock()
             listener?.stop()
+            cliService?.stop()
             NSApp.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
@@ -335,6 +360,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         }
+        cliService?.start()
     }
 
     /// The name of the app that launched the helper (the browser), for the Touch ID prompt.

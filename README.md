@@ -28,6 +28,7 @@ Firefox, Zen, Chrome, Edge, Brave, Arc, Vivaldi, Opera and other supported Chrom
 - **Manage:** create, edit and clone items; folders, favorites, archive and trash. Conflicting saves retain the draft and leave remote changes intact.
 - **Generate:** passwords, usernames and email-forwarding aliases, with in-memory history.
 - **Transfer:** Bitwarden JSON, CSV and encrypted JSON, with an import preview.
+- **Script it:** global Quick Access shortcut, and a `kw` command-line tool that runs commands with vault secrets after a Touch ID approval, hidden from their output.
 - **Stay available:** encrypted offline cache, background operation and launch at login.
 - **Make it yours:** menu-bar or Dock presence, session policies, clipboard clearing and 36 interface languages.
 

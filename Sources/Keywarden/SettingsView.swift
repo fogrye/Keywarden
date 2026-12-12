@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
-enum SettingsTab: Hashable, CaseIterable { case security, preferences, browsers, app }
+enum SettingsTab: Hashable, CaseIterable { case security, preferences, browsers, commandLine, app }
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
@@ -21,6 +21,9 @@ struct SettingsView: View {
             }
             Tab("Browsers", systemImage: "puzzlepiece.extension", value: .browsers) {
                 BrowserSettings(model: model, scanner: scanner)
+            }
+            Tab("Command Line", systemImage: "terminal", value: SettingsTab.commandLine) {
+                CommandLineSettings(settings: settings, model: model)
             }
             Tab("App", systemImage: "menubar.rectangle", value: SettingsTab.app) {
                 AppLevelSettings(settings: settings)
@@ -232,6 +235,49 @@ private struct PreferenceSettings: View {
                     Text("Show website icons")
                     Text("Loads each login’s icon from your server’s icon service. Only the website’s domain is sent.")
                 }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Command line
+
+private struct CommandLineSettings: View {
+    @Bindable var settings: AppSettings
+    @Bindable var model: VaultModel
+
+    private var command: String {
+        "sudo mkdir -p /usr/local/bin && sudo ln -sf '\(Bundle.main.bundleURL.path)/Contents/Helpers/kw' /usr/local/bin/kw"
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: $settings.cliEnabled) {
+                    Text("Allow the kw command-line tool")
+                    Text("Lets kw in a terminal ask Keywarden for vault items. Each new request is shown for approval.")
+                }
+                .unavailable(model.phase != .unlocked)
+                .accessibilityIdentifier("cliEnabled")
+            } footer: {
+                if model.phase != .unlocked {
+                    Text("Unlock the vault to change this.")
+                }
+            }
+
+            Section {
+                Text(verbatim: command)
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                Button("Copy Command") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command, forType: .string)
+                }
+            } header: {
+                Text("Install")
+            } footer: {
+                Text("Run this in a terminal, then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
             }
         }
         .formStyle(.grouped)
