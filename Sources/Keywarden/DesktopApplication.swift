@@ -206,6 +206,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.search = ""
         model.show(.all)
         model.select(id)
+        if model.editor == nil { model.focusRequest = .list }
     }
 
     private static var isTestRun: Bool {

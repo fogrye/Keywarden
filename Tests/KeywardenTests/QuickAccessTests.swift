@@ -283,4 +283,42 @@ final class QuickAccessTests: XCTestCase {
         XCTAssertFalse(card.username || card.password || card.code || card.website)
         XCTAssertTrue(card.primary)
     }
+
+    func testClosingTheBarSelectsAndDecryptsNothing() async throws {
+        let vault = try await model([Spec(name: "Alpha"), Spec(name: "Bravo")])
+        let quick = QuickAccessModel(vault: vault)
+        quick.isOpen = true
+        quick.refresh()
+        XCTAssertNotNil(quick.selectedID)
+        quick.query = "Br"
+        quick.clearOnClose()
+        XCTAssertNil(quick.selectedID)
+        XCTAssertNil(quick.available)
+        XCTAssertTrue(quick.results.isEmpty)
+        XCTAssertEqual(quick.query, "")
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertNil(quick.available, "no detail fetch after the bar closed")
+
+        vault.loadForTesting(try snapshot([Spec(name: "Charlie")]))
+        quick.vaultChanged(keepSelection: true)
+        XCTAssertNil(quick.selectedID, "a closed bar ignores vault changes")
+    }
+
+    func testOpenBarRefreshesWhenTheVaultChanges() async throws {
+        let vault = try await model([Spec(name: "Alpha"), Spec(name: "Bravo")])
+        let quick = QuickAccessModel(vault: vault)
+        quick.isOpen = true
+        quick.refresh()
+        XCTAssertEqual(names(quick.results), ["Alpha", "Bravo"])
+
+        vault.loadForTesting(try snapshot([Spec(name: "Charlie"), Spec(name: "Delta")]))
+        quick.vaultChanged(keepSelection: true)
+        XCTAssertEqual(names(quick.results), ["Charlie", "Delta"])
+        XCTAssertEqual(quick.selectedID, quick.results.first?.id, "a selection that disappeared falls back to the first row")
+
+        let kept = try XCTUnwrap(quick.results.last?.id)
+        quick.select(kept)
+        quick.vaultChanged(keepSelection: true)
+        XCTAssertEqual(quick.selectedID, kept, "a surviving selection is kept")
+    }
 }

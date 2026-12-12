@@ -32,7 +32,8 @@ final class GlobalShortcutTests: XCTestCase {
 
     func testKeyComboFromEvents() throws {
         let quick = try XCTUnwrap(KeyCombo(event: try event(kVK_ANSI_K, "k", [.option, .shift])))
-        XCTAssertEqual(quick.display, "⌥⇧K")
+        XCTAssertEqual(quick.keyCode, UInt32(kVK_ANSI_K))
+        XCTAssertEqual(quick.modifiers, UInt32(optionKey | shiftKey))
         XCTAssertEqual(quick, .quickAccessDefault)
         let commandSpace = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.command, .shift])))
         XCTAssertEqual(commandSpace.display, "⇧⌘Space")
@@ -44,7 +45,16 @@ final class GlobalShortcutTests: XCTestCase {
         XCTAssertEqual(function.display, "F5")
 
         let chord = try XCTUnwrap(KeyCombo(event: try event(kVK_ANSI_K, "k", [.control, .option])))
-        XCTAssertEqual(chord.display, "⌃⌥K")
+        XCTAssertEqual(chord.modifiers, UInt32(controlKey | optionKey))
+        XCTAssertTrue(chord.display.hasPrefix("⌃⌥"))
+    }
+
+    func testKeyComboEqualityIgnoresTheLayoutDependentLabel() {
+        let qwerty = KeyCombo(keyCode: UInt32(kVK_ANSI_K), modifiers: UInt32(cmdKey), keyLabel: "K")
+        let other = KeyCombo(keyCode: UInt32(kVK_ANSI_K), modifiers: UInt32(cmdKey), keyLabel: "Л")
+        XCTAssertEqual(qwerty, other)
+        XCTAssertNotEqual(qwerty, KeyCombo(keyCode: UInt32(kVK_ANSI_K), modifiers: UInt32(cmdKey | shiftKey), keyLabel: "K"))
+        XCTAssertNotEqual(qwerty, KeyCombo(keyCode: UInt32(kVK_ANSI_J), modifiers: UInt32(cmdKey), keyLabel: "K"))
     }
 
     func testKeyComboRoundTripsThroughJSON() throws {

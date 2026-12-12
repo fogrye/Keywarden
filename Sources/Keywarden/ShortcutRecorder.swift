@@ -14,6 +14,7 @@ struct ShortcutRecorder: View {
 
     @State private var recording = false
     @State private var monitor: Any?
+    @State private var swallowToggle = false
 
     enum Outcome: Equatable { case cancel, clear, set(KeyCombo), reject }
 
@@ -66,7 +67,24 @@ struct ShortcutRecorder: View {
     }
 
     private func toggleRecording() {
+        // The click that ended recording (mouse-down in the monitor) still delivers its action on mouse-up.
+        if swallowToggle { swallowToggle = false; return }
         if recording { stop() } else { start() }
+    }
+
+    /// After a click ends recording, swallows the button action that same click is about to fire.
+    private func swallowClickAction() {
+        swallowToggle = true
+        final class Box { var token: Any? }
+        let box = Box()
+        let flag = $swallowToggle
+        box.token = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { event in
+            if let token = box.token { NSEvent.removeMonitor(token) }
+            box.token = nil
+            // Runs after the click has been dispatched, so a click elsewhere doesn't leave it set.
+            DispatchQueue.main.async { flag.wrappedValue = false }
+            return event
+        }
     }
 
     private func start() {
@@ -75,6 +93,7 @@ struct ShortcutRecorder: View {
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { event in
             if event.type == .leftMouseDown {
                 stop()
+                swallowClickAction()
                 return event
             }
             switch Self.outcome(for: event, other: other) {

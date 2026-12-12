@@ -14,7 +14,7 @@ final class QuickAccessModel {
     let vault: VaultModel
     var query = "" {
         didSet {
-            guard query != oldValue else { return }
+            guard query != oldValue, !quiet else { return }
             fields = nil
             refresh()
         }
@@ -27,7 +27,9 @@ final class QuickAccessModel {
     private(set) var fields: [CopyableField]?
     private(set) var fieldIndex = 0
     /// A detail fetch, re-prompt or unlock is in flight; its dialog may take key focus meanwhile.
-    private(set) var busy = false
+    private(set) var busy = false {
+        didSet { if oldValue && !busy { busyEnded() } }
+    }
     /// Bumped on every reset; the view moves focus back to the search field.
     private(set) var focusToken = 0
     var message: String?
@@ -35,6 +37,8 @@ final class QuickAccessModel {
     @ObservationIgnored var close: () -> Void = {}
     @ObservationIgnored var openInVault: (String?) -> Void = { _ in }
     @ObservationIgnored var regainFocus: () -> Void = {}
+    /// Called when a busy operation finishes, so the controller can restore the bar's focus.
+    @ObservationIgnored var busyEnded: () -> Void = {}
     /// The item whose re-prompt was passed while the bar was open.
     @ObservationIgnored private var repromptPassedID: String?
 
@@ -51,13 +55,35 @@ final class QuickAccessModel {
         focusToken += 1
     }
 
-    func refresh() {
+    /// Clears state when the bar closes without selecting anything, so no item is decrypted after it's gone.
+    func clearOnClose() {
+        isOpen = false
+        quiet = true
+        query = ""
+        quiet = false
+        dropSecrets()
+        message = nil
+        focusToken += 1
+    }
+
+    /// Whether the bar is showing; vault changes only refresh an open bar.
+    @ObservationIgnored var isOpen = false
+    @ObservationIgnored private var quiet = false
+
+    /// The vault's phase or items changed under an open bar.
+    func vaultChanged(keepSelection: Bool) {
+        guard isOpen else { return }
+        refresh(keepSelection: keepSelection)
+    }
+
+    func refresh(keepSelection: Bool = false) {
         guard vault.phase == .unlocked else {
             results = []
             selectedID = nil
             return
         }
         results = VaultModel.quickMatches(vault.items, folders: vault.folders, query: query)
+        if keepSelection, let selectedID, results.contains(where: { $0.id == selectedID }) { return }
         selectedID = results.first?.id
     }
 
@@ -346,6 +372,8 @@ struct QuickAccessView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .shadow(color: .black.opacity(0.3), radius: 18, y: 8)
         .onChange(of: model.focusToken, initial: true) { searchFocused = true }
+        .onChange(of: model.vault.items) { model.vaultChanged(keepSelection: true) }
+        .onChange(of: model.vault.phase) { model.vaultChanged(keepSelection: false) }
     }
 
     @ViewBuilder private var content: some View {
@@ -470,7 +498,8 @@ final class QuickAccessController: NSObject, NSWindowDelegate {
         panel.delegate = self
         model.close = { [weak self] in self?.hide() }
         model.openInVault = openInVault
-        model.regainFocus = { [weak self] in self?.panel.makeKeyAndOrderFront(nil) }
+        model.regainFocus = { [weak self] in self?.regain() }
+        model.busyEnded = { [weak self] in self?.regain() }
     }
 
     var isVisible: Bool { panel.isVisible }
@@ -490,6 +519,7 @@ final class QuickAccessController: NSObject, NSWindowDelegate {
             let frame = screen.visibleFrame
             panel.setFrameTopLeftPoint(NSPoint(x: frame.midX - Self.size.width / 2, y: frame.maxY - frame.height * 0.2))
         }
+        model.isOpen = true
         panel.makeKeyAndOrderFront(nil)
         installMonitor()
         if model.vault.phase == .locked, model.vault.biometricEnabled, settings.autoTouchID {
@@ -498,14 +528,23 @@ final class QuickAccessController: NSObject, NSWindowDelegate {
     }
 
     func hide() {
+        model.isOpen = false
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil
         panel.orderOut(nil)
-        model.reset()
+        model.clearOnClose()
+    }
+
+    /// Puts the bar back in front after a dialog it waited on closed; a bar hidden meanwhile stays hidden.
+    private func regain() {
+        guard model.isOpen, panel.isVisible else { return }
+        installMonitor()
+        if !panel.isKeyWindow { panel.makeKeyAndOrderFront(nil) }
     }
 
     func windowDidResignKey(_ notification: Notification) {
-        // Touch ID and the re-prompt dialog take key focus while the model waits on them.
+        // Touch ID and the re-prompt dialog take key focus while the model waits on them;
+        // `busyEnded` brings the bar back (or leaves it hidden) once they're done.
         if !model.busy { hide() }
     }
 
