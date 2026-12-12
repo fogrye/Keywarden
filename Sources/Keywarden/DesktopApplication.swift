@@ -192,7 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Tests must not grab ⇧⌘Space on the developer's Mac.
+    /// Tests must not grab the global shortcuts on the developer's Mac.
     private func registerShortcuts() {
         guard !Self.isTestRun else { return }
         hotkeys.set(settings.quickAccessShortcut, for: .quickAccess)

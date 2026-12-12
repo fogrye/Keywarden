@@ -31,9 +31,11 @@ final class GlobalShortcutTests: XCTestCase {
     // MARK: KeyCombo
 
     func testKeyComboFromEvents() throws {
-        let space = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.command, .shift])))
-        XCTAssertEqual(space.display, "⇧⌘Space")
+        let space = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.option, .shift])))
+        XCTAssertEqual(space.display, "⌥⇧Space")
         XCTAssertEqual(space, .quickAccessDefault)
+        let commandSpace = try XCTUnwrap(KeyCombo(event: try event(kVK_Space, " ", [.command, .shift])))
+        XCTAssertEqual(commandSpace.display, "⇧⌘Space")
 
         XCTAssertNil(KeyCombo(event: try event(kVK_ANSI_K, "k")), "a bare letter cannot be a global shortcut")
         XCTAssertNil(KeyCombo(event: try event(kVK_ANSI_K, "K", [.shift])), "shift alone is not enough")
