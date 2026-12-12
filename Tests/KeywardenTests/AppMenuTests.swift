@@ -50,17 +50,20 @@ final class AppMenuTests: XCTestCase {
         let copy = try XCTUnwrap(item.items.first { $0.title == "Copy" }?.submenu)
         XCTAssertEqual(copy.items.first?.keyEquivalent, "1", "Item › Copy's first field has ⌥⌘1")
 
-        // A launcher's "open app" opens the vault ready to search, and does again while it is open
-        // with focus elsewhere.
+        // A launcher's "open app" brings the vault forward with the list focused, not search, and a
+        // repeated reopen leaves focus where it is.
         _ = NSApp.delegate?.applicationShouldHandleReopen?(NSApp, hasVisibleWindows: false)
         var vault: NSWindow?
-        await expect("reopen must show the vault with search focused") { vault = Self.window("vault"); return vault.map(Self.searchFocused) == true }
+        await expect("reopen must show the vault with the list focused") {
+            vault = Self.window("vault")
+            return vault.map { !Self.searchFocused($0) && $0.firstResponder is NSTableView } == true
+        }
         let window = try XCTUnwrap(vault)
         let list = try XCTUnwrap(Self.tables(window).max { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX })
         window.makeFirstResponder(list)
-        XCTAssertFalse(Self.searchFocused(window))
         _ = NSApp.delegate?.applicationShouldHandleReopen?(NSApp, hasVisibleWindows: true)
-        await expect("a repeated reopen must focus search") { Self.searchFocused(window) }
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertTrue(window.firstResponder === list, "a repeated reopen must not move focus")
 
         // ⌘G opens the generator, where ⌘R regenerates rather than running Vault › Sync.
         XCTAssertTrue(try shortcut("g"))

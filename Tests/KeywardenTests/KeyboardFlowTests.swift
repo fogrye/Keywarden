@@ -57,6 +57,8 @@ final class KeyboardFlowTests: XCTestCase {
         let (window, _) = vaultWindow(model)
         defer { window.close() }
         try await Task.sleep(for: .seconds(1))
+        model.focusRequest = .search // ⌘F
+        try await Task.sleep(for: .milliseconds(300))
         XCTAssertTrue(searchFocused(window), "search isn't focused")
         let ids = model.visibleItems.map(\.id)
 
@@ -81,6 +83,8 @@ final class KeyboardFlowTests: XCTestCase {
         let (window, _) = vaultWindow(model)
         defer { window.close() }
         try await Task.sleep(for: .seconds(1))
+        model.focusRequest = .search // ⌘F
+        try await Task.sleep(for: .milliseconds(300))
         let ids = model.visibleItems.map(\.id)
 
         func assertVisible(_ index: Int, file: StaticString = #filePath, line: UInt = #line) throws {
@@ -148,6 +152,8 @@ final class KeyboardFlowTests: XCTestCase {
         let (window, _) = vaultWindow(model)
         defer { window.close() }
         try await Task.sleep(for: .seconds(1))
+        model.focusRequest = .search // ⌘F
+        try await Task.sleep(for: .milliseconds(300))
         try await key(window, .return)
         XCTAssertEqual(model.selection, model.visibleItems.first?.id)
         XCTAssertTrue(listFocused(window))

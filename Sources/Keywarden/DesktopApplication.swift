@@ -167,13 +167,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Keeps a scene's window opener for AppKit code. The menu bar icon and the main menu both
     /// provide one, so the vault can be opened whichever icon is shown.
-    /// Every way in (a reopen from Spotlight, Raycast or the Dock, a second launch, a launch) lands
-    /// ready to type a search, even when the vault was already in front.
+    /// Every way in (a reopen from Spotlight, Raycast or the Dock, a second launch, a launch) brings
+    /// the vault to the front without moving focus; ⌘F goes to search.
     func capture(_ openWindow: OpenWindowAction) {
         guard openVault == nil else { return }
-        openVault = { [model] in
+        openVault = {
             WindowFront.present(WindowID.vault) { openWindow(id: WindowID.vault) }
-            if model.phase == .unlocked, model.editor == nil { model.focusRequest = .search }
         }
     }
 

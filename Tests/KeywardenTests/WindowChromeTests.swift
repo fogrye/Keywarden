@@ -33,15 +33,16 @@ final class WindowChromeTests: XCTestCase {
         }
     }
 
-    func testVaultOpensWithTheSearchFieldFocused() async throws {
+    func testVaultOpensWithTheListFocused() async throws {
         let model = try await readyModel()
         let (window, host) = vaultWindow(model)
         defer { window.close() }
         model.phase = .unlocked
         try await Task.sleep(for: .seconds(1))
-        XCTAssertTrue(searchFocused(window), "search isn't focused, \(String(describing: window.firstResponder))")
+        XCTAssertFalse(searchFocused(window), "search took focus when the vault opened")
+        XCTAssertTrue(window.firstResponder is NSTableView, "list isn't focused, \(String(describing: window.firstResponder))")
 
-        // ⌘F brings focus back from the list.
+        // ⌘F moves focus to search.
         let list = try XCTUnwrap(host.firstDescendant(NSOutlineView.self))
         XCTAssertTrue(window.makeFirstResponder(list))
         try await Task.sleep(for: .milliseconds(300))

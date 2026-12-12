@@ -69,10 +69,15 @@ private struct VaultSplitView: View {
             model.focusRequest = .list
         }
         .modifier(SearchArrowKeys(model: model))
-        // The vault opens ready to type a search, unless it opened for a new item (⌘N).
+        // The vault opens with the list focused, so arrow keys work at once; search only for ⌘F.
+        // A new item (⌘N) keeps its editor's focus.
         .task {
-            if model.editor == nil { searchFocused = true }
-            if model.focusRequest == .search { model.focusRequest = nil }
+            if model.focusRequest == .search {
+                searchFocused = true
+                model.focusRequest = nil
+            } else if model.editor == nil {
+                model.focusRequest = .list
+            }
         }
         .onChange(of: model.focusRequest) { _, pane in
             guard pane == .search else { return }
