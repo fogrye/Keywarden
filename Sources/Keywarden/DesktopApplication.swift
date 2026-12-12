@@ -444,7 +444,7 @@ private struct VaultCommands: Commands {
 
 /// Actions on the selected item, so none needs the mouse: the list's context menu, the detail's
 /// toolbar and copy buttons. Copy shortcuts are Bitwarden Desktop's (⌘U, ⌘P, ⌘T). None uses a key
-/// that edits text, because the search field usually has focus and menu shortcuts reach the menu first.
+/// that edits text, because the search field can have focus and menu shortcuts reach the menu first.
 private struct ItemMenu: View {
     let model: VaultModel
 

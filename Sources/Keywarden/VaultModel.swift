@@ -89,8 +89,8 @@ final class VaultModel {
     var exportRequested = false
     /// Asks the vault window to show the Import Data sheet (from the File menu).
     var importRequested = false
-    /// Where the vault window should move keyboard focus: asked by the menus (⌘F), a reopen, and
-    /// the search field, list and detail handing focus to each other. The pane it names takes it.
+    /// Where the vault window should move keyboard focus: asked by the menus (⌘F, also while the
+    /// window is closed), and the search field, list and detail handing focus to each other. The pane it names takes it.
     enum Pane: Equatable { case search, list, detail }
     var focusRequest: Pane?
     /// The item waiting for "Delete permanently?" (from the list, the detail or the Item menu).

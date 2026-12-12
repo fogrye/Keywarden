@@ -56,7 +56,7 @@ final class AppMenuTests: XCTestCase {
         var vault: NSWindow?
         await expect("reopen must show the vault with the list focused") {
             vault = Self.window("vault")
-            return vault.map { !Self.searchFocused($0) && $0.firstResponder is NSTableView } == true
+            return vault.map { !Self.searchFocused($0) && Self.listFocused($0) } == true
         }
         let window = try XCTUnwrap(vault)
         let list = try XCTUnwrap(Self.tables(window).max { $0.convert($0.bounds, to: nil).minX < $1.convert($1.bounds, to: nil).minX })
@@ -125,6 +125,12 @@ final class AppMenuTests: XCTestCase {
 
     private static func searchFocused(_ window: NSWindow) -> Bool {
         (window.firstResponder as? NSTextView)?.delegate is NSSearchField
+    }
+
+    /// The item list has focus: a table in the content column, right of the sidebar (also a table).
+    private static func listFocused(_ window: NSWindow) -> Bool {
+        guard let table = window.firstResponder as? NSTableView else { return false }
+        return table.convert(table.bounds, to: nil).minX > 150
     }
 
     private static func tables(_ window: NSWindow) -> [NSTableView] {
