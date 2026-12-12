@@ -147,4 +147,30 @@ final class CLISharedTests: XCTestCase {
             }
         }
     }
+
+    // MARK: Install in Terminal
+
+    @MainActor
+    func testInstallCommandQuotesTheAppPath() {
+        let command = CommandLineSettings.installCommand(app: URL(fileURLWithPath: "/Apps/Bob's Keywarden.app"))
+        XCTAssertTrue(command.hasSuffix("sudo ln -sf '/Apps/Bob'\\''s Keywarden.app/Contents/Helpers/kw' /usr/local/bin/kw"),
+                      command)
+    }
+
+    @MainActor
+    func testInstallScriptRunsTheCommandAndRemovesItself() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("kw-test-\(UUID().uuidString).command")
+        try Data(CommandLineSettings.installScript("echo 'it'\\''s running' && false").utf8).write(to: url)
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = [url.path]
+        let output = Pipe()
+        process.standardOutput = output
+        try process.run()
+        process.waitUntilExit()
+        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        XCTAssertTrue(text.contains("it's running"), text)
+        XCTAssertTrue(text.contains("kw was not installed."), text)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path), "the script deletes itself")
+    }
 }

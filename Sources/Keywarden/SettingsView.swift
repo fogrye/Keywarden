@@ -243,12 +243,47 @@ private struct PreferenceSettings: View {
 
 // MARK: - Command line
 
-private struct CommandLineSettings: View {
+struct CommandLineSettings: View {
     @Bindable var settings: AppSettings
     @Bindable var model: VaultModel
 
-    private var command: String {
-        "sudo mkdir -p /usr/local/bin && sudo ln -sf '\(Bundle.main.bundleURL.path)/Contents/Helpers/kw' /usr/local/bin/kw"
+    private var command: String { Self.installCommand(app: Bundle.main.bundleURL) }
+    @State private var failure: String?
+
+    static func installCommand(app: URL) -> String {
+        let helper = (app.path + "/Contents/Helpers/kw").replacingOccurrences(of: "'", with: "'\\''")
+        return "sudo mkdir -p /usr/local/bin && sudo ln -sf '\(helper)' /usr/local/bin/kw"
+    }
+
+    /// A Terminal script that runs `command`, says how it went and deletes itself.
+    static func installScript(_ command: String) -> String {
+        """
+        #!/bin/zsh
+        rm -f "$0"
+        echo '\(command.replacingOccurrences(of: "'", with: "'\\''"))'
+        if \(command); then
+          echo; /usr/local/bin/kw --version && echo 'Installed. Try: kw --help'
+        else
+          echo; echo 'kw was not installed.'
+        fi
+
+        """
+    }
+
+    /// Opens Terminal running the install command, so the password prompt for sudo is the system's own.
+    private func installInTerminal() {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("install-kw-\(UUID().uuidString).command")
+        do {
+            try Data(Self.installScript(command).utf8).write(to: url, options: .withoutOverwriting)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
+            guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            NSWorkspace.shared.open([url], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
+        } catch {
+            failure = String(localized: "Couldn’t open Terminal. Copy the command and run it yourself.")
+        }
     }
 
     var body: some View {
@@ -270,14 +305,21 @@ private struct CommandLineSettings: View {
                 Text(verbatim: command)
                     .font(.system(.caption, design: .monospaced))
                     .textSelection(.enabled)
-                Button("Copy Command") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
+                HStack {
+                    Button("Install in Terminal", action: installInTerminal)
+                        .accessibilityIdentifier("installKw")
+                    Button("Copy Command") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(command, forType: .string)
+                    }
+                }
+                if let failure {
+                    Text(failure).font(.caption).foregroundStyle(.red)
                 }
             } header: {
                 Text("Install")
             } footer: {
-                Text("Run this in a terminal, then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
+                Text("Install in Terminal runs this command and asks for your Mac password. Then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
             }
         }
         .formStyle(.grouped)

@@ -77,7 +77,7 @@ Secret values are never searchable. Re-prompt-protected items also exclude notes
 
 ## Command line
 
-`kw` lets a terminal, script or coding agent use vault items through the running Keywarden. It is off by default: turn it on in Settings › Command Line (only while the vault is unlocked), then put it on your `PATH` with the command shown there:
+`kw` lets a terminal, script or coding agent use vault items through the running Keywarden. It is off by default: turn it on in Settings › Command Line (only while the vault is unlocked), then click **Install in Terminal** there to put it on your `PATH`. That opens Terminal running this command, which asks for your Mac password:
 
 ```sh
 sudo mkdir -p /usr/local/bin && sudo ln -sf '/Applications/Keywarden.app/Contents/Helpers/kw' /usr/local/bin/kw

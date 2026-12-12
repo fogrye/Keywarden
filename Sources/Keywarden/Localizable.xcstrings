@@ -32862,6 +32862,220 @@
         }
       }
     },
+    "Couldn’t open Terminal. Copy the command and run it yourself." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kon nie Terminaal oopmaak nie. Kopieer die opdrag en voer dit self uit."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر فتح الطرفية. انسخ الأمر وشغّله بنفسك."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal açıla bilmədi. Əmri kopyalayıb özünüz işə salın."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не ўдалося адкрыць Тэрмінал. Скапіруйце каманду і запусціце яе самі."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Терминал не можа да се отвори. Копирайте командата и я изпълнете сами."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminál se nepodařilo otevřít. Zkopírujte příkaz a spusťte ho sami."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal konnte nicht geöffnet werden. Kopiere den Befehl und führe ihn selbst aus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo abrir Terminal. Copia el comando y ejecútalo tú mismo."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminali ei õnnestunud avada. Kopeeri käsk ja käivita see ise."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "پایانه باز نشد. دستور را کپی کنید و خودتان اجرا کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Päätettä ei voitu avata. Kopioi komento ja suorita se itse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossible d’ouvrir Terminal. Copiez la commande et exécutez-la vous-même."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "टर्मिनल नहीं खुल सका। कमांड कॉपी करके खुद चलाएँ।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal se nije mogao otvoriti. Kopirajte naredbu i pokrenite je sami."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Terminált nem sikerült megnyitni. Másolja ki a parancsot, és futtassa le maga."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tidak dapat membuka Terminal. Salin perintahnya dan jalankan sendiri."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile aprire Terminale. Copia il comando ed eseguilo manualmente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ターミナルを開けませんでした。コマンドをコピーして自分で実行してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "터미널을 열 수 없습니다. 명령을 복사해서 직접 실행하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal kon niet worden geopend. Kopieer de opdracht en voer hem zelf uit."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie można otworzyć Terminala. Skopiuj polecenie i uruchom je samodzielnie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível abrir o Terminal. Copie o comando e execute-o você mesmo."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível abrir o Terminal. Copie o comando e execute-o você mesmo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не удалось открыть Терминал. Скопируйте команду и выполните её самостоятельно."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminál sa nepodarilo otvoriť. Skopírujte príkaz a spustite ho sami."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Терминал није могао да се отвори. Копирајте команду и покрените је сами."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal kunde inte öppnas. Kopiera kommandot och kör det själv."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "டெர்மினலைத் திறக்க முடியவில்லை. கட்டளையை நகலெடுத்து நீங்களே இயக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "టెర్మినల్‌ను తెరవలేకపోయాం. ఆదేశాన్ని కాపీ చేసి మీరే అమలు చేయండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "เปิด เทอร์มินัล ไม่ได้ คัดลอกคำสั่งแล้วเรียกใช้ด้วยตนเอง"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal açılamadı. Komutu kopyalayıp kendiniz çalıştırın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не вдалося відкрити Термінал. Скопіюйте команду й виконайте її самостійно."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể mở Terminal. Hãy sao chép lệnh và tự chạy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法打开「终端」。请复制命令并自行运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法開啟「終端機」。請拷貝指令並自行執行。"
+          }
+        }
+      }
+    },
     "Couldn’t read the item." : {
       "localizations" : {
         "af" : {
@@ -52661,6 +52875,434 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "安裝"
+          }
+        }
+      }
+    },
+    "Install in Terminal" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installeer in Terminaal"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تثبيت في الطرفية"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal-da quraşdır"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Усталяваць у Тэрмінале"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Инсталиране в Терминал"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nainstalovat v Terminálu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "In Terminal installieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar en Terminal"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installi terminalis"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "نصب در پایانه"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Asenna Päätteessä"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installer dans Terminal"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "टर्मिनल में इंस्टॉल करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instaliraj u Terminalu"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Telepítés a Terminálban"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instal di Terminal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installa in Terminale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ターミナルでインストール"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "터미널에서 설치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installeren in Terminal"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zainstaluj w Terminalu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar no Terminal"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar no Terminal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Установить в Терминале"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nainštalovať v Termináli"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Инсталирај у Терминалу"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installera i Terminal"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "டெர்மினலில் நிறுவு"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "టెర్మినల్‌లో ఇన్‌స్టాల్ చేయి"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ติดตั้งใน เทอร์มินัล"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal'de Yükle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Встановити в Терміналі"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cài đặt trong Terminal"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在「终端」中安装"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在「終端機」中安裝"
+          }
+        }
+      }
+    },
+    "Install in Terminal runs this command and asks for your Mac password. Then try kw --help. The same command from the same terminal is not asked about again until the vault locks." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installeer in Terminaal voer hierdie opdrag uit en vra vir jou Mac-wagwoord. Probeer daarna kw --help. Dieselfde opdrag vanuit dieselfde terminale word nie weer gevra nie totdat die kluis sluit."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "يشغّل «تثبيت في الطرفية» هذا الأمر ويطلب كلمة مرور جهاز Mac. ثم جرّب kw --help. لن يُطلب الأمر نفسه من الطرفية نفسها مرة أخرى حتى يُقفل الخزنة."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal-da quraşdır bu əmri işə salır və Mac parolunuzu soruşur. Sonra kw --help yoxlayın. Eyni terminaldan eyni əmr seyf kilidlənənə qədər bir daha soruşulmur."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Усталяваць у Тэрмінале» запускае гэтую каманду і просіць пароль ад вашага Mac. Пасля паспрабуйце kw --help. Тая ж каманда з таго ж тэрмінала больш не запытваецца, пакуль сховішча не заблакіруецца."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„Инсталиране в Терминал“ изпълнява тази команда и пита за паролата ви за Mac. После опитайте kw --help. Същата команда от същия терминал не се пита повторно, докато трезорът не се заключи."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nainstalovat v Terminálu spustí tento příkaz a vyžádá si heslo k Macu. Poté zkuste kw --help. Stejný příkaz ze stejného terminálu se znovu nevyžaduje, dokud se trezor nezamkne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "„In Terminal installieren“ führt diesen Befehl aus und fragt nach deinem Mac-Passwort. Danach kannst du kw --help testen. Derselbe Befehl aus demselben Terminal wird erst wieder abgefragt, wenn der Tresor gesperrt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar en Terminal ejecuta este comando y pide tu contraseña de Mac. Después prueba kw --help. El mismo comando desde la misma terminal no volverá a preguntarse hasta que la caja fuerte se bloquee."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installi terminalis käivitab selle käsu ja küsib teie Maci parooli. Seejärel proovige kw --help. Sama käsku samast terminalist ei küsita uuesti, kuni hoidla lukustub."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«نصب در پایانه» این دستور را اجرا می‌کند و گذرواژه مک شما را می‌پرسد. سپس kw --help را امتحان کنید. همین دستور از همان پایانه تا قفل شدن گاوصندوق دوباره پرسیده نمی‌شود."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Asenna Päätteessä suorittaa tämän komennon ja pyytää Macin salasanaa. Kokeile sen jälkeen komentoa kw --help. Saman komennon samasta päätteestä ei kysytä uudelleen, ennen kuin holvi lukittuu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installer dans Terminal exécute cette commande et demande votre mot de passe Mac. Essayez ensuite kw --help. La même commande depuis le même terminal ne sera plus demandée tant que le coffre n’est pas verrouillé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "“टर्मिनल में इंस्टॉल करें” यह कमांड चलाता है और आपका Mac पासवर्ड माँगता है। फिर kw --help आज़माएँ। उसी टर्मिनल से वही कमांड तब तक दोबारा नहीं पूछी जाएगी जब तक वॉल्ट लॉक न हो।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pritiskom na “Instaliraj u Terminalu” pokreće se ova naredba i traži se lozinka za Mac. Zatim isprobajte kw --help. Ista naredba iz istog terminala neće se ponovno pitati dok se trezor ne zaključa."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Az „Telepítés a Terminálban” gomb lefuttatja ezt a parancsot, és kéri a Mac jelszavát. Ezután próbálja ki a kw --help parancsot. Ugyanazt a parancsot ugyanabból a terminálból nem kérdezzük meg újra, amíg a széf le nincs zárva."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instal di Terminal menjalankan perintah ini dan meminta kata sandi Mac Anda. Lalu coba kw --help. Perintah yang sama dari terminal yang sama tidak akan ditanyakan lagi sampai brankas terkunci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installa in Terminale esegue questo comando e chiede la password del Mac. Poi prova kw --help. Lo stesso comando dallo stesso terminale non viene più richiesto finché il vault non si blocca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "「ターミナルでインストール」を押すと、このコマンドが実行され、Mac のパスワードが求められます。その後 kw --help を試してください。同じターミナルから同じコマンドを実行する場合、保管庫がロックされるまで再度確認されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "‘터미널에서 설치’를 누르면 이 명령이 실행되고 Mac 암호를 묻습니다. 그다음 kw --help를 실행해 보세요. 같은 터미널에서 같은 명령을 실행하면 보관함이 잠기기 전까지 다시 묻지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installeren in Terminal voert deze opdracht uit en vraagt om je Mac-wachtwoord. Probeer daarna kw --help. Dezelfde opdracht vanuit dezelfde terminal wordt niet opnieuw gevraagd totdat de kluis vergrendelt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zainstaluj w Terminalu uruchamia to polecenie i prosi o hasło do Maca. Potem wypróbuj kw --help. To samo polecenie z tego samego terminala nie będzie już pytać, dopóki sejf się nie zablokuje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar no Terminal executa este comando e pede a senha do seu Mac. Depois, teste kw --help. O mesmo comando, no mesmo terminal, não será perguntado novamente até o cofre ser bloqueado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Instalar no Terminal executa este comando e pede a palavra-passe do seu Mac. Depois, experimente kw --help. O mesmo comando, no mesmo terminal, não voltará a ser perguntado até o cofre ser bloqueado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "«Установить в Терминале» выполняет эту команду и запрашивает пароль от Mac. Затем попробуйте kw --help. Та же команда из того же терминала больше не будет запрашивать подтверждение, пока хранилище не заблокируется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nainštalovať v Termináli spustí tento príkaz a opýta sa na heslo k Macu. Potom skúste kw --help. Rovnaký príkaz z rovnakého terminála sa už nebude pýtať, kým sa trezor nezamkne."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Инсталирај у Терминалу покреће ову команду и тражи лозинку за Mac. Затим покушајте kw --help. Иста команда из истог терминала се више не пита док се трезор не закључа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Installera i Terminal kör det här kommandot och frågar efter ditt Mac-lösenord. Prova sedan kw --help. Samma kommando från samma terminal frågas inte om igen förrän valvet låses."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "டெர்மினலில் நிறுவு இந்தக் கட்டளையை இயக்கி உங்கள் Mac கடவுச்சொல்லைக் கேட்கும். பின்னர் kw --help ஐ முயலவும். வால்ட் பூட்டப்படும் வரை, அதே டெர்மினலில் இருந்து அதே கட்டளை மீண்டும் கேட்கப்படாது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "టెర్మినల్‌లో ఇన్‌స్టాల్ చేయి ఈ ఆదేశాన్ని అమలు చేసి మీ Mac పాస్‌వర్డ్‌ను అడుగుతుంది. తర్వాత kw --help ప్రయత్నించండి. వాల్ట్ లాక్ అయ్యే వరకు అదే టెర్మినల్ నుండి అదే ఆదేశం మళ్లీ అడగబడదు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ติดตั้งใน เทอร์มินัล จะรันคำสั่งนี้และขอรหัสผ่าน Mac ของคุณ จากนั้นลองใช้ kw --help คำสั่งเดียวกันจากเทอร์มินัลเดิมจะไม่ถูกถามซ้ำจนกว่าจะล็อกตู้นิรภัย"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Terminal'de Yükle bu komutu çalıştırır ve Mac parolanızı ister. Ardından kw --help deneyin. Kasa kilitlenene kadar aynı terminalden aynı komut için tekrar sorulmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Встановити в Терміналі виконає цю команду і запитає пароль від Mac. Потім спробуйте kw --help. Та сама команда з того самого терміналу більше не питатиме, доки сховище не заблокується."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cài đặt trong Terminal sẽ chạy lệnh này và hỏi mật khẩu Mac của bạn. Sau đó thử kw --help. Cùng lệnh từ cùng terminal sẽ không được hỏi lại cho đến khi kho bị khóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在「终端」中安装会运行此命令并要求输入你的 Mac 密码。然后可尝试 kw --help。在密码库锁定之前，同一终端中的同一命令不会再次询问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在「終端機」中安裝會執行此指令，並要求輸入你的 Mac 密碼。接著可嘗試 kw --help。在保險庫鎖定前，同一終端機中的同一指令不會再次詢問。"
           }
         }
       }
@@ -82838,220 +83480,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "請從已佈建的 Keywarden.app 執行。"
-          }
-        }
-      }
-    },
-    "Run this in a terminal, then try kw --help. The same command from the same terminal is not asked about again until the vault locks." : {
-      "localizations" : {
-        "af" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Voer dit in ’n terminale venster uit en probeer dan kw --help. Dieselfde opdrag uit dieselfde terminale venster word nie weer gevra totdat die kluis sluit nie."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "شغّل هذا في الطرفية، ثم جرّب kw --help. لن يُسأل عن الأمر نفسه من الطرفية نفسها مرة أخرى حتى تُقفل الخزنة."
-          }
-        },
-        "az" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bunu terminalda işə salın, sonra kw --help yoxlayın. Eyni terminaldan eyni əmr kassa kilidlənənə qədər yenidən soruşulmayacaq."
-          }
-        },
-        "be" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Запусціце гэта ў тэрмінале, затым паспрабуйце kw --help. Тая ж каманда з таго ж тэрміналу больш не запытваецца, пакуль сховішча не заблакіруецца."
-          }
-        },
-        "bg" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Изпълнете това в терминал, след това опитайте kw --help. Същата команда от същия терминал няма да се пита отново, докато трезорът не се заключи."
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Spusťte to v terminálu a poté zkuste kw --help. Stejný příkaz ze stejného terminálu se znovu nezeptá, dokud se trezor nezamkne."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Führen Sie dies in einem Terminal aus und probieren Sie dann kw --help. Derselbe Befehl aus demselben Terminal wird erst wieder abgefragt, wenn der Tresor gesperrt wird."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ejecútalo en una terminal y luego prueba kw --help. El mismo comando desde la misma terminal no se volverá a preguntar hasta que la bóveda se bloquee."
-          }
-        },
-        "et" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Käivita see terminalis ja proovi seejärel kw --help. Sama käsku samast terminalist ei küsita uuesti enne, kui hoidla lukustatakse."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "این را در ترمینال اجرا کنید، سپس kw --help را امتحان کنید. همان فرمان از همان ترمینال تا قفل شدن گاوصندوق دوباره پرسیده نمی‌شود."
-          }
-        },
-        "fi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Suorita tämä terminaalissa ja kokeile sitten kw --help. Samaa komentoa samasta terminaalista ei kysytä uudelleen, ennen kuin holvi lukittuu."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Exécutez ceci dans un terminal, puis essayez kw --help. La même commande depuis le même terminal ne sera plus demandée tant que le coffre n’est pas verrouillé."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "इसे टर्मिनल में चलाएँ, फिर kw --help आज़माएँ। उसी टर्मिनल से वही कमांड तब तक दोबारा नहीं पूछा जाएगा जब तक वॉल्ट लॉक न हो।"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pokrenite ovo u terminalu, zatim isprobajte kw --help. Ista naredba iz istog terminala neće se ponovno pitati dok se trezor ne zaključa."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Futtassa ezt a terminálban, majd próbálja ki a kw --help parancsot. Ugyanez a parancs ugyanebből a terminálból nem kérdeződik újra, amíg a széf nincs zárolva."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Jalankan ini di terminal, lalu coba kw --help. Perintah yang sama dari terminal yang sama tidak akan ditanyakan lagi sampai brankas dikunci."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Esegui questo nel terminale, poi prova kw --help. Lo stesso comando dallo stesso terminale non verrà più chiesto finché la cassaforte non viene bloccata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "ターミナルで実行してから kw --help を試してください。同じターミナルから同じコマンドを実行しても、保管庫がロックされるまで再度確認されません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "터미널에서 실행한 다음 kw --help를 시도해 보세요. 같은 터미널에서 같은 명령을 실행하면 보관함이 잠기기 전까지 다시 묻지 않습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Voer dit uit in een terminal en probeer daarna kw --help. Dezelfde opdracht uit dezelfde terminal wordt pas weer gevraagd nadat de kluis is vergrendeld."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Uruchom to w terminalu, a potem wypróbuj kw --help. To samo polecenie z tego samego terminala nie będzie pytane ponownie, dopóki sejf nie zostanie zablokowany."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Execute isto em um terminal e depois teste kw --help. O mesmo comando do mesmo terminal não será perguntado de novo até o cofre ser bloqueado."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Execute isto num terminal e depois experimente kw --help. O mesmo comando do mesmo terminal não voltará a ser pedido até o cofre ser bloqueado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Выполните это в терминале, затем попробуйте kw --help. Та же команда из того же терминала не будет запрашиваться снова, пока хранилище не заблокировано."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Spustite toto v termináli a potom vyskúšajte kw --help. Rovnaký príkaz z rovnakého terminálu sa už nebude pýtať, kým sa trezor nezamkne."
-          }
-        },
-        "sr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Покрените ово у терминалу, затим пробајте kw --help. Иста команда из истог терминала се више неће питати док се трезор не закључа."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Kör detta i en terminal och prova sedan kw --help. Samma kommando från samma terminal frågas inte om igen förrän valvet låses."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "இதை டெர்மினலில் இயக்கவும், பின்னர் kw --help ஐ முயற்சிக்கவும். பெட்டகம் பூட்டப்படும் வரை அதே டெர்மினலில் இருந்து அதே கட்டளை மீண்டும் கேட்கப்படாது."
-          }
-        },
-        "te" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "దీన్ని టెర్మినల్‌లో రన్ చేయండి, తర్వాత kw --help ను ప్రయత్నించండి. వాల్ట్ లాక్ అయ్యే వరకు అదే టెర్మినల్ నుండి అదే ఆదేశం మళ్లీ అడగబడదు."
-          }
-        },
-        "th" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "รันคำสั่งนี้ในเทอร์มินัล แล้วลอง kw --help คำสั่งเดิมจากเทอร์มินัลเดียวกันจะไม่ถูกถามซ้ำจนกว่าคลังจะล็อก"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Bunu bir terminalde çalıştırın, ardından kw --help deneyin. Kasa kilitlenene kadar aynı terminalden aynı komut için tekrar sorulmaz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Виконайте це в терміналі, потім спробуйте kw --help. Та сама команда з того самого терміналу більше не запитуватиметься, доки сховище не заблокується."
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Chạy lệnh này trong terminal, rồi thử kw --help. Cùng một lệnh từ cùng terminal sẽ không được hỏi lại cho đến khi kho bị khóa."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在终端中运行此命令，然后尝试 kw --help。在密码库锁定之前，同一终端中的同一命令不会再次询问。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "在終端機中執行此指令，然後試用 kw --help。在密碼庫鎖定之前，同一終端機中的同一指令不會再次詢問。"
           }
         }
       }
