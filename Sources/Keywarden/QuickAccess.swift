@@ -20,7 +20,9 @@ final class QuickAccessModel {
         }
     }
     private(set) var results: [VaultItemSummary] = []
-    private(set) var selectedID: String?
+    private(set) var selectedID: String? {
+        didSet { if selectedID != oldValue { updateAvailability() } }
+    }
     /// The selected item's fields, while they are listed instead of the results.
     private(set) var fields: [CopyableField]?
     private(set) var fieldIndex = 0
@@ -69,6 +71,58 @@ final class QuickAccessModel {
 
     func select(_ id: String) {
         selectedID = id
+    }
+
+    /// What the selected item can copy, so the footer offers only keys that do something.
+    struct Available: Equatable {
+        var username = false, password = false, code = false, website = false
+        /// Return copies a value; without one it opens the item in Keywarden.
+        var primary = false
+        var fields = false
+    }
+
+    /// Nil until the selected item's detail is read.
+    private(set) var available: Available?
+    @ObservationIgnored private var availabilityTask: Task<Void, Never>?
+
+    /// Reads the selected item once it stays selected briefly, keeping only which fields exist.
+    private func updateAvailability() {
+        availabilityTask?.cancel()
+        available = nil
+        guard let id = selectedID, vault.phase == .unlocked else { return }
+        availabilityTask = Task { [weak self] in
+            // Holding an arrow key moves the selection faster than items need decrypting.
+            try? await Task.sleep(for: .milliseconds(80))
+            guard !Task.isCancelled, let detail = try? await SDKClient.shared.item(id: id),
+                  !Task.isCancelled, let self, self.selectedID == id, self.vault.phase == .unlocked else { return }
+            self.available = Self.available(in: detail)
+        }
+    }
+
+    static func available(in detail: ItemDetail) -> Available {
+        let fields = detail.copyableFields
+        let ids = Set(fields.map(\.id))
+        return Available(username: ids.contains(CopyableField.username), password: ids.contains(CopyableField.password),
+                         code: ids.contains(CopyableField.totp), website: detail.launchURL != nil,
+                         primary: primaryField(fields) != nil, fields: !fields.isEmpty)
+    }
+
+    /// The key hints under the list: only the keys that do something for the selected item.
+    static func footer(available: Available?, showingFields: Bool) -> String {
+        if showingFields {
+            return ["↩ " + String(localized: "Copy"), "← " + String(localized: "Back")].joined(separator: " · ")
+        }
+        var hints: [String] = []
+        if let available {
+            if available.primary { hints.append("↩ " + String(localized: "Copy")) }
+            if available.username { hints.append("⌘U " + String(localized: "Username")) }
+            if available.password { hints.append("⌘P " + String(localized: "Password")) }
+            if available.code { hints.append("⌘T " + String(localized: "One-time code")) }
+            if available.fields { hints.append("→ " + String(localized: "All Fields")) }
+            if available.website { hints.append("⇧⌘O " + String(localized: "Website")) }
+        }
+        hints.append("⌘O " + String(localized: "Open Vault"))
+        return hints.joined(separator: " · ")
     }
 
     func perform(_ action: Action) async {
@@ -391,17 +445,7 @@ struct QuickAccessView: View {
     }
 
     private var footer: String {
-        if model.fields != nil {
-            return ["↩ " + String(localized: "Copy"), "← " + String(localized: "Back")].joined(separator: " · ")
-        }
-        return [
-            "↩ " + String(localized: "Copy"),
-            "⌘U " + String(localized: "Username"),
-            "⌘P " + String(localized: "Password"),
-            "⌘T " + String(localized: "One-time code"),
-            "→ " + String(localized: "All Fields"),
-            "⌘O " + String(localized: "Open Vault"),
-        ].joined(separator: " · ")
+        QuickAccessModel.footer(available: model.available, showingFields: model.fields != nil)
     }
 }
 
