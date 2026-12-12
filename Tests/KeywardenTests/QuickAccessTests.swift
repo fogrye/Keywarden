@@ -5,6 +5,11 @@ import XCTest
 
 @MainActor
 final class QuickAccessTests: XCTestCase {
+    /// The seeded session is shared; later classes that sign in on their own must not inherit it.
+    override class func tearDown() {
+        SeededSession.end()
+    }
+
     // MARK: Helpers
 
     private struct Spec {
