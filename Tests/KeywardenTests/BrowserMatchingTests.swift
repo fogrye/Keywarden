@@ -12,6 +12,21 @@ final class BrowserMatchingTests: XCTestCase {
         BrowserRegistry.candidates(arguments: arguments, home: home, pins: pins).map(\.browser.id)
     }
 
+    /// The app keeps knowing its own team after an update replaces its bundle on disk, when the
+    /// running code no longer matches the disk; the answer is read once and stays the signer's.
+    func testCurrentTeamIsTheSignersAndStaysSo() throws {
+        let team: String
+        do { team = try PeerIdentity.currentTeam() } catch { throw XCTSkip("Unsigned build: \(error)") }
+        var code: SecStaticCode?
+        var information: CFDictionary?
+        XCTAssertEqual(SecStaticCodeCreateWithPath(Bundle.main.bundleURL as CFURL, [], &code), errSecSuccess)
+        XCTAssertEqual(SecCodeCopySigningInformation(try XCTUnwrap(code), SecCSFlags(rawValue: kSecCSSigningInformation),
+                                                     &information), errSecSuccess)
+        let signed = (information as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
+        XCTAssertEqual(team, signed)
+        XCTAssertEqual(try PeerIdentity.currentTeam(), team)
+    }
+
     func testFirefoxFamilyIsMatchedByManifestPathIgnoringCase() {
         let firefox = "/Users/tester/Library/Application Support/Mozilla/NativeMessagingHosts/com.8bit.bitwarden.json"
         // Zen launches through Mozilla's shared registration (seen on a real install).

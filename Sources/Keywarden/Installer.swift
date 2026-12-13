@@ -12,6 +12,16 @@ private enum InstallError: Error, CustomStringConvertible, LocalizedError {
     var errorDescription: String? { description }
 }
 
+/// Shown when a browser can't be connected; the other cases don't reach the Browsers tab.
+extension TransportFailure: LocalizedError {
+    var errorDescription: String? {
+        switch self {
+        case .identity: String(localized: "Keywarden’s signature couldn’t be verified. If it was just updated, quit and reopen it.")
+        default: nil
+        }
+    }
+}
+
 /// Registers this app's signed helper as a browser's `com.8bit.bitwarden` native-messaging host.
 ///
 /// An app running from /Applications or ~/Applications is registered where it is. Anywhere else

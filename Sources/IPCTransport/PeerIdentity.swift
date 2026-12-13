@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import os
 import Security
 
 /// Verify the audit identity supplied by the kernel, never a PID claimed in a frame.
@@ -8,7 +9,19 @@ enum PeerIdentity {
     static let helperID = "xyz.kuvshynov.Keywarden.NativeHost"
     static let cliID = "xyz.kuvshynov.Keywarden.CLI"
 
+    /// The team that signed this process, read once while its code still matches its bundle on disk.
+    /// An update that replaces the bundle under a running copy (Homebrew does) makes every later
+    /// check of the running code against the disk fail, though the code itself hasn't changed.
+    private static let signingTeam = OSAllocatedUnfairLock<String?>(initialState: nil)
+
     static func currentTeam() throws -> String {
+        if let team = signingTeam.withLock({ $0 }) { return team }
+        let team = try readSigningTeam()
+        signingTeam.withLock { $0 = team }
+        return team
+    }
+
+    private static func readSigningTeam() throws -> String {
         var code: SecCode?
         guard SecCodeCopySelf([], &code) == errSecSuccess, let code,
               SecCodeCheckValidity(code, [], nil) == errSecSuccess else { throw TransportFailure.identity }
