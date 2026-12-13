@@ -1301,6 +1301,226 @@
         }
       }
     },
+    "%@ runs another copy: %@" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ laat ’n ander kopie loop: %2$@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ يشغّل نسخة أخرى: %2$@"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ başqa nüsxəni işə salır: %2$@"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ запускае іншую копію: %2$@"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ стартира друго копие: %2$@"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ spouští jinou kopii: %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ startet eine andere Kopie: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ runs another copy: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ ejecuta otra copia: %2$@"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ käivitab teise koopia: %2$@"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ نسخهٔ دیگری را اجرا می‌کند: %2$@"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ suorittaa toisen kopion: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ exécute une autre copie : %2$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ दूसरी प्रति चलाता है: %2$@"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ pokreće drugu kopiju: %2$@"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ másik példányt futtat: %2$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ menjalankan salinan lain: %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ avvia un’altra copia: %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ は別のコピーを実行します: %2$@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@이(가) 다른 복사본을 실행합니다: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ start nog een kopie: %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ uruchamia inną kopię: %2$@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ executa outra cópia: %2$@"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ executa outra cópia: %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ запускает другую копию: %2$@"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ spúšťa inú kópiu: %2$@"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ покреће још једну копију: %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ kör en annan kopia: %2$@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ வேறொரு நகலை இயக்குகிறது: %2$@"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ మరొక కాపీని నడుపుతోంది: %2$@"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ เรียกใช้สำเนาอื่น: %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ başka bir kopya çalıştırıyor: %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ запускає ще одну копію: %2$@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ chạy một bản sao khác: %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 正在运行另一个副本：%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 正在執行另一個副本：%2$@"
+          }
+        }
+      }
+    },
     "%@ wants to list your vault items" : {
       "localizations" : {
         "af" : {
@@ -56092,6 +56312,434 @@
     "Keywarden" : {
       "shouldTranslate" : false
     },
+    "Keywarden was updated. Browsers and kw reconnect once it restarts." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden is opgedateer. Blaaiers en kw koppel weer wanneer dit herbegin."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تم تحديث Keywarden. ستعيد المتصفحات و kw الاتصال بعد إعادة تشغيله."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden yeniləndi. Yenidən başladılanda brauzerlər və kw yenidən qoşulacaq."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden абноўлены. Браўзеры і kw зноў падключацца пасля перазапуску."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden е актуализиран. Браузърите и kw се свързват отново след рестартиране."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden byl aktualizován. Prohlížeče a kw se znovu připojí po restartu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden wurde aktualisiert. Browser und kw verbinden sich nach dem Neustart wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden se ha actualizado. Los navegadores y kw se volverán a conectar al reiniciarse."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden uuendati. Brauserid ja kw ühendatakse pärast taaskäivitamist uuesti."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden به‌روزرسانی شد. مرورگرها و kw پس از راه‌اندازی مجدد دوباره متصل می‌شوند."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden päivitettiin. Selaimet ja kw yhdistyvät uudelleen, kun se käynnistyy uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden a été mis à jour. Les navigateurs et kw se reconnectent après son redémarrage."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden अपडेट हो गया है। दोबारा शुरू होने पर ब्राउज़र और kw फिर से जुड़ जाएँगे।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden je ažuriran. Preglednici i kw ponovno se povežu nakon ponovnog pokretanja."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Keywarden frissült. A böngészők és a kw újracsatlakoznak az újraindítás után."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden telah diperbarui. Browser dan kw akan terhubung kembali setelah dimulai ulang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden è stato aggiornato. Browser e kw si riconnetteranno al riavvio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden が更新されました。再起動すると、ブラウザと kw が再接続されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden이 업데이트되었습니다. 다시 시작하면 브라우저와 kw가 다시 연결됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden is bijgewerkt. Browsers en kw maken opnieuw verbinding zodra het opnieuw start."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden został zaktualizowany. Przeglądarki i kw połączą się ponownie po ponownym uruchomieniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Keywarden foi atualizado. Navegadores e o kw se reconectam quando ele reiniciar."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O Keywarden foi atualizado. Os navegadores e o kw voltam a ligar-se quando for reiniciado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden обновлён. Браузеры и kw переподключатся после перезапуска."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden bol aktualizovaný. Prehliadače a kw sa znova pripoja po jeho reštartovaní."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden је ажуриран. Прегледачи и kw се поново повезују када се апликација поново покрене."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden uppdaterades. Webbläsare och kw ansluter igen när den startas om."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden புதுப்பிக்கப்பட்டது. அது மறுதொடக்கம் செய்யப்பட்டதும் உலாவிகளும் kw-உம் மீண்டும் இணைக்கப்படும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden నవీకరించబడింది. అది మళ్లీ ప్రారంభమైన తర్వాత బ్రౌజర్లు మరియు kw మళ్లీ కనెక్ట్ అవుతాయి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "อัปเดต Keywarden แล้ว เบราว์เซอร์และ kw จะเชื่อมต่อใหม่เมื่อรีสตาร์ต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden güncellendi. Yeniden başlatıldığında tarayıcılar ve kw yeniden bağlanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden оновлено. Браузери та kw знову під’єднаються після перезапуску."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden đã được cập nhật. Trình duyệt và kw sẽ kết nối lại sau khi khởi động lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden 已更新。重新启动后，浏览器和 kw 将重新连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden 已更新。重新啟動後，瀏覽器和 kw 會重新連線。"
+          }
+        }
+      }
+    },
+    "Keywarden’s signature couldn’t be verified. If it was just updated, quit and reopen it." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden se handtekening kon nie verifieer word nie. As dit pas opgedateer is, sluit dit af en maak dit weer oop."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "تعذّر التحقق من توقيع Keywarden. إن كان قد حُدِّث للتو، فأغلقه ثم أعد فتحه."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden’ın imzası yoxlanıla bilmədi. Yeni yenilənibsə, tətbiqi bağlayıb yenidən açın."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не ўдалося праверыць подпіс Keywarden. Калі праграма была толькі што абноўлена, закрыйце і адкрыйце яе зноў."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Подписът на Keywarden не можа да бъде проверен. Ако току-що е актуализиран, затворете го и го отворете отново."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podpis Keywardenu nelze ověřit. Pokud byl právě aktualizován, ukončete ho a znovu otevřete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Die Signatur von Keywarden konnte nicht überprüft werden. Wenn es gerade aktualisiert wurde, beende und öffne es erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo verificar la firma de Keywarden. Si acaba de actualizarse, ciérrelo y vuelva a abrirlo."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywardeni allkirja ei õnnestunud kontrollida. Kui rakendus just uuendati, sulge see ja ava uuesti."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "امضای Keywarden تأیید نشد. اگر تازه به‌روزرسانی شده، آن را ببندید و دوباره باز کنید."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywardenin allekirjoitusta ei voitu vahvistaa. Jos sovellus on juuri päivitetty, sulje se ja avaa uudelleen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La signature de Keywarden n’a pas pu être vérifiée. S’il vient d’être mis à jour, quittez-le puis rouvrez-le."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden के हस्ताक्षर की पुष्टि नहीं हो सकी। अगर यह अभी अपडेट हुआ है, तो इसे बंद करके दोबारा खोलें।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Potpis aplikacije Keywarden nije mogao biti provjeren. Ako je upravo ažurirana, zatvorite je i ponovno otvorite."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A Keywarden aláírását nem sikerült ellenőrizni. Ha most frissült, lépjen ki belőle, majd nyissa meg újra."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tanda tangan Keywarden tidak dapat diverifikasi. Jika baru saja diperbarui, keluar lalu buka kembali."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Impossibile verificare la firma di Keywarden. Se è appena stato aggiornato, chiudilo e riaprilo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden の署名を検証できませんでした。更新直後の場合は、終了してから開き直してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden의 서명을 확인할 수 없습니다. 방금 업데이트했다면 종료한 후 다시 열어 주세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "De handtekening van Keywarden kon niet worden geverifieerd. Als het net is bijgewerkt, sluit het dan af en open het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nie udało się zweryfikować podpisu Keywardena. Jeśli aplikacja została właśnie zaktualizowana, zamknij ją i otwórz ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível verificar a assinatura do Keywarden. Se ele acabou de ser atualizado, feche e abra novamente."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Não foi possível verificar a assinatura do Keywarden. Se acabou de ser atualizado, feche-o e abra-o novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не удалось проверить подпись Keywarden. Если приложение только что обновили, закройте его и откройте снова."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Podpis Keywardenu sa nepodarilo overiť. Ak bol práve aktualizovaný, ukončite ho a znova otvorte."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Потпис апликације Keywarden није могуће проверити. Ако је управо ажурирана, затворите је и поново је отворите."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywardens signatur kunde inte verifieras. Om den just uppdaterades, avsluta och öppna den igen."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden-இன் கையொப்பத்தைச் சரிபார்க்க முடியவில்லை. இது இப்போதுதான் புதுப்பிக்கப்பட்டிருந்தால், வெளியேறி மீண்டும் திறக்கவும்."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden సంతకాన్ని ధృవీకరించలేకపోయింది. ఇది ఇప్పుడే నవీకరించబడి ఉంటే, నిష్క్రమించి మళ్లీ తెరవండి."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ไม่สามารถตรวจสอบลายเซ็นของ Keywarden ได้ หากเพิ่งอัปเดต ให้ปิดแล้วเปิดใหม่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Keywarden’ın imzası doğrulanamadı. Az önce güncellendiyse uygulamayı kapatıp yeniden açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Не вдалося перевірити підпис Keywarden. Якщо його щойно оновлено, закрийте й знову відкрийте застосунок."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Không thể xác minh chữ ký của Keywarden. Nếu vừa được cập nhật, hãy thoát rồi mở lại."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法验证 Keywarden 的签名。如果刚刚更新，请退出并重新打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "無法驗證 Keywarden 的簽章。如果剛剛更新，請退出後重新開啟。"
+          }
+        }
+      }
+    },
     "Last name" : {
       "localizations" : {
         "af" : {
@@ -82628,6 +83276,434 @@
         }
       }
     },
+    "Restart Now" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Herbegin nou"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أعد التشغيل الآن"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "İndi yenidən başlat"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перазапусціць зараз"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Рестартиране сега"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restartovat nyní"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Jetzt neu starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar ahora"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Taaskäivita kohe"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "هم‌اکنون راه‌اندازی مجدد"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Käynnistä uudelleen nyt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redémarrer maintenant"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अभी पुनः आरंभ करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponovno pokreni"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Újraindítás most"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mulai Ulang Sekarang"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riavvia ora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今すぐ再起動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지금 다시 시작"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nu opnieuw starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uruchom ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar agora"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перезапустить сейчас"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reštartovať teraz"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Поново покрени сада"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starta om nu"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "இப்போது மறுதொடக்கம் செய்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ఇప్పుడే పునఃప్రారంభించు"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "รีสตาร์ทตอนนี้"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Şimdi Yeniden Başlat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перезапустити зараз"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khởi động lại ngay"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "立即重新启动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "立即重新啟動"
+          }
+        }
+      }
+    },
+    "Restart to Finish Update" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Herbegin om opdatering te voltooi"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "أعد التشغيل لإكمال التحديث"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yeniləməni tamamlamaq üçün yenidən başladın"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перазапусціць для завяршэння абнаўлення"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Рестартирайте, за да завършите актуализацията"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Restartovat a dokončit aktualizaci"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zum Abschließen des Updates neu starten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar para terminar la actualización"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Värskenduse lõpetamiseks taaskäivita"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "برای تکمیل به‌روزرسانی، راه‌اندازی مجدد کنید"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Viimeistele päivitys käynnistämällä uudelleen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redémarrer pour terminer la mise à jour"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "अपडेट पूरा करने के लिए पुनः आरंभ करें"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ponovno pokreni za dovršetak ažuriranja"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Újraindítás a frissítés befejezéséhez"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mulai Ulang untuk Menyelesaikan Pembaruan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Riavvia per completare l’aggiornamento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "再起動して更新を完了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다시 시작하여 업데이트 완료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Opnieuw starten om update te voltooien"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Uruchom ponownie, aby zakończyć aktualizację"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar para concluir a atualização"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reiniciar para concluir a atualização"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перезапустить для завершения обновления"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Reštartovať na dokončenie aktualizácie"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Поново покрени да заврши ажурирање"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Starta om för att slutföra uppdateringen"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "புதுப்பிப்பை முடிக்க மறுதொடக்கம் செய்"
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "నవీకరణ పూర్తి చేయడానికి పునఃప్రారంభించు"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "รีสตาร์ตเพื่อทำการอัปเดตให้เสร็จ"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Güncellemeyi Tamamlamak için Yeniden Başlat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Перезапустити, щоб завершити оновлення"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Khởi động lại để hoàn tất cập nhật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新启动以完成更新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "重新啟動以完成更新"
+          }
+        }
+      }
+    },
     "Restore" : {
       "localizations" : {
         "af" : {
@@ -102530,6 +103606,220 @@
         }
       }
     },
+    "Try kw --help. The same command from the same terminal is not asked about again until the vault locks." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probeer kw --help. Dieselfde opdrag vanaf dieselfde terminaal word nie weer gevra nie totdat die kluis sluit."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "جرّب kw --help. لن يُسأل عن الأمر نفسه من الطرفية نفسها مرة أخرى حتى يُقفل الخزنة."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help əmrini sınayın. Eyni terminaldan eyni əmr seyf kilidlənənə qədər bir daha soruşulmayacaq."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Выканайце kw --help. Адна і тая ж каманда з таго ж тэрмінала больш не будзе запытвацца, пакуль сховішча не заблакуецца."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Опитайте kw --help. Същата команда от същия терминал няма да се потвърждава отново, докато трезорът не се заключи."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Zkuste kw --help. Stejný příkaz ze stejného terminálu se znovu nebude ptát, dokud se trezor nezamkne."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probieren Sie kw --help. Derselbe Befehl aus demselben Terminal wird erst wieder abgefragt, wenn der Tresor gesperrt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pruebe kw --help. El mismo comando desde la misma terminal no volverá a pedir confirmación hasta que la bóveda se bloquee."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Proovige kw --help. Sama käsku samast terminalist ei küsita uuesti enne, kui hoidla lukustub."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help را امتحان کنید. همان فرمان از همان ترمینال تا قفل شدن گاوصندوق دوباره پرسیده نمی‌شود."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Kokeile kw --help. Samaa komentoa samasta päätteestä ei kysytä uudelleen, ennen kuin holvi lukittuu."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Essayez kw --help. La même commande depuis le même terminal ne sera plus demandée tant que le coffre n’est pas verrouillé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help आज़माएँ। उसी टर्मिनल से वही कमांड तब तक दोबारा नहीं पूछी जाएगी जब तक वॉल्ट लॉक न हो जाए।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Isprobajte kw --help. Ista naredba iz istog terminala neće se ponovno pitati dok se trezor ne zaključa."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Próbálja ki a kw --help parancsot. Ugyanazt a parancsot ugyanabból a terminálból a rendszer nem kérdezi meg újra, amíg a széf zárva nincs."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Coba kw --help. Perintah yang sama dari terminal yang sama tidak akan ditanyakan lagi sampai brankas terkunci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prova kw --help. Lo stesso comando dallo stesso terminale non verrà chiesto di nuovo finché la cassaforte non si blocca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help を試してください。同じターミナルからの同じコマンドは、保管庫がロックされるまで再度確認されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help를 실행해 보세요. 같은 터미널에서 같은 명령은 보관함이 잠기기 전까지 다시 묻지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Probeer kw --help. Dezelfde opdracht vanuit dezelfde terminal wordt pas weer gevraagd nadat de kluis is vergrendeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wypróbuj kw --help. Ta sama komenda z tego samego terminala nie będzie pytać ponownie, dopóki sejf nie zostanie zablokowany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Teste kw --help. O mesmo comando do mesmo terminal não será perguntado novamente até o cofre ser bloqueado."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Experimente kw --help. O mesmo comando, no mesmo terminal, não voltará a ser perguntado até o cofre ser bloqueado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Попробуйте kw --help. Одна и та же команда из того же терминала больше не будет запрашиваться, пока хранилище не заблокируется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Skúste kw --help. Rovnaký príkaz z rovnakého terminálu sa už nebude pýtať, kým sa trezor nezamkne."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Покрените kw --help. Иста команда из истог терминала више се неће питати док се трезор не закључа."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Prova kw --help. Samma kommando från samma terminal frågas inte om igen förrän valvet låses."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help ஐ முயற்சிக்கவும். வால்ட் பூட்டப்படும் வரை அதே terminal-இலிருந்து அதே கட்டளைக்கு மீண்டும் கேட்கப்படாது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help ప్రయత్నించండి. వాల్ట్ లాక్ అయ్యే వరకు అదే టెర్మినల్ నుండి అదే ఆదేశం మళ్లీ అడగబడదు."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ลอง kw --help คำสั่งเดียวกันจากเทอร์มินัลเดียวกันจะไม่ถูกถามซ้ำจนกว่าตู้เซฟจะล็อก"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw --help deneyin. Kasa kilitlenene kadar aynı terminalden aynı komut için tekrar sorulmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Спробуйте kw --help. Та сама команда з того самого термінала більше не запитуватиме дозволу, доки сховище не заблокується."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Thử kw --help. Cùng một lệnh từ cùng một terminal sẽ không được hỏi lại cho đến khi kho bị khóa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "试试 kw --help。在保险库锁定之前，同一终端中的同一命令不会再次询问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "試試 kw --help。在保險庫鎖定之前，同一終端機中的同一命令不會再次詢問。"
+          }
+        }
+      }
+    },
     "Turn on Touch ID in browsers above to connect a browser." : {
       "localizations" : {
         "af" : {
@@ -114113,6 +115403,220 @@
     },
     "https://vault.example.com" : {
       "shouldTranslate" : false
+    },
+    "kw is installed at %@." : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw is geïnstalleer by %@."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw مثبّت في %@."
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw %@ ünvanında quraşdırılıb."
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw усталяваны ў %@."
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw е инсталиран в %@."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw je nainstalován v %@."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw ist unter %@ installiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw está instalado en %@."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw on paigaldatud asukohta %@."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw در %@ نصب شده است."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw on asennettu polkuun %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw est installé dans %@."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw %@ पर इंस्टॉल है।"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw je instaliran na %@."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "A kw telepítve van ide: %@."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw terpasang di %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw è installato in %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw は %@ にインストールされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw가 %@에 설치되어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw is geïnstalleerd op %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw jest zainstalowany w: %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O kw está instalado em %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "O kw está instalado em %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw установлен в %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw je nainštalovaný v %@."
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw је инсталиран у %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw är installerat på %@."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw %@ இல் நிறுவப்பட்டுள்ளது."
+          }
+        },
+        "te" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw %@ వద్ద ఇన్‌స్టాల్ చేయబడింది."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ติดตั้ง kw ที่ %@ แล้ว"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw, %@ konumuna yüklendi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw встановлено в %@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw đã được cài đặt tại %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw 已安装在 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "kw 已安裝在 %@。"
+          }
+        }
+      }
     },
     "let %@ use vault items from %@" : {
       "comment" : "Touch ID prompt: “Keywarden is trying to …”",

@@ -29,11 +29,12 @@ struct KeywardenApp: App {
         .restorationBehavior(.disabled)
 
         Settings {
-            SettingsView(settings: delegate.settings, model: delegate.model, hotkeys: delegate.hotkeys)
+            SettingsView(settings: delegate.settings, model: delegate.model, hotkeys: delegate.hotkeys,
+                         updates: delegate.updates)
         }
 
         MenuBarExtra(isInserted: Bindable(delegate.settings).showsMenuBarIcon) {
-            StatusMenu(model: delegate.model)
+            StatusMenu(model: delegate.model, updates: delegate.updates)
         } label: {
             StatusIcon(model: delegate.model, delegate: delegate)
         }
@@ -60,6 +61,7 @@ private struct StatusIcon: View {
 
 private struct StatusMenu: View {
     let model: VaultModel
+    let updates: UpdateRelauncher
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -77,6 +79,10 @@ private struct StatusMenu: View {
         if model.phase == .unlocked {
             Button("Lock Vault") { Task { await model.lock() } }
                 .keyboardShortcut("l")
+        }
+        if updates.pending {
+            Divider()
+            Button("Restart to Finish Update") { updates.relaunch() }
         }
         Divider()
         Button("Settings…") {
@@ -105,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var openVault: (() -> Void)?
     let hotkeys = GlobalHotkeys()
     private(set) var quickAccess: QuickAccessController?
+    private(set) lazy var updates = UpdateRelauncher(model: model)
     private let cliGrants = CLIGrants()
     private var cliService: CLIService?
     private var cliApprovals: CLIApprovalCoordinator?
@@ -154,6 +161,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self?.quickAccess?.model.dropSecrets()
                 self?.cliGrants.revokeAll()
             }
+            self?.updates.phaseChanged(phase)
         }
         autoLock.setUnlocked(model.phase == .unlocked)
         // Firefox requests are answered only once the account identity and preferences are loaded,
@@ -172,7 +180,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         settings.onCLIChange = { [weak self] in
             if self?.settings.cliEnabled == false { self?.cliGrants.revokeAll() }
         }
-        if !Self.isTestRun { configureCLI() }
+        if !Self.isTestRun {
+            configureCLI()
+            updates.windowOpen = { NSApp.windows.contains { $0.isVisible && $0.styleMask.contains(.titled) && !($0 is NSPanel) } }
+            updates.start()
+        }
         DistributedNotificationCenter.default().addObserver(
             forName: Self.showVaultNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.openVault?() } }

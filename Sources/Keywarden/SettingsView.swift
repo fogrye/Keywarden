@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State var tab: SettingsTab = .security
     var scanner: BrowserScanner = .shared
     var hotkeys: GlobalHotkeys?
+    var updates: UpdateRelauncher?
 
     var body: some View {
         TabView(selection: $tab) {
@@ -20,7 +21,7 @@ struct SettingsView: View {
                 PreferenceSettings(settings: settings, hotkeys: hotkeys)
             }
             Tab("Browsers", systemImage: "puzzlepiece.extension", value: .browsers) {
-                BrowserSettings(model: model, scanner: scanner)
+                BrowserSettings(model: model, scanner: scanner, updates: updates)
             }
             Tab("Command Line", systemImage: "terminal", value: SettingsTab.commandLine) {
                 CommandLineSettings(settings: settings, model: model)
@@ -249,6 +250,26 @@ struct CommandLineSettings: View {
 
     private var command: String { Self.installCommand(app: Bundle.main.bundleURL) }
     @State private var failure: String?
+    @State private var installed: KwInstall = .missing
+
+    enum KwInstall: Equatable { case missing, installed, otherCopy(String) }
+
+    static let linkPath = "/usr/local/bin/kw"
+
+    /// Whether `link` is the `kw` of `app`: a symlink to its helper, as the install command makes.
+    static func installState(link: URL, app: URL) -> KwInstall {
+        let files = FileManager.default
+        guard let destination = try? files.destinationOfSymbolicLink(atPath: link.path) else {
+            return files.fileExists(atPath: link.path) ? .otherCopy(link.path) : .missing
+        }
+        let target = URL(fileURLWithPath: destination, relativeTo: link.deletingLastPathComponent()).standardizedFileURL
+        let helper = app.appendingPathComponent("Contents/Helpers/kw").standardizedFileURL
+        return target.path == helper.path ? .installed : .otherCopy(target.path)
+    }
+
+    private func refreshInstalled() {
+        installed = Self.installState(link: URL(fileURLWithPath: Self.linkPath), app: Bundle.main.bundleURL)
+    }
 
     static func installCommand(app: URL) -> String {
         let helper = (app.path + "/Contents/Helpers/kw").replacingOccurrences(of: "'", with: "'\\''")
@@ -302,27 +323,47 @@ struct CommandLineSettings: View {
             }
 
             Section {
-                Text(verbatim: command)
-                    .font(.system(.caption, design: .monospaced))
-                    .textSelection(.enabled)
-                HStack {
-                    Button("Install in Terminal", action: installInTerminal)
-                        .accessibilityIdentifier("installKw")
-                    Button("Copy Command") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(command, forType: .string)
+                if installed == .installed {
+                    Label(String(localized: "kw is installed at \(Self.linkPath)."), systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .accessibilityIdentifier("kwInstalled")
+                } else {
+                    if case .otherCopy(let path) = installed {
+                        Label(String(localized: "\(Self.linkPath) runs another copy: \(path)"),
+                              systemImage: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
                     }
-                }
-                if let failure {
-                    Text(failure).font(.caption).foregroundStyle(.red)
+                    Text(verbatim: command)
+                        .font(.system(.caption, design: .monospaced))
+                        .textSelection(.enabled)
+                    HStack {
+                        Button("Install in Terminal", action: installInTerminal)
+                            .accessibilityIdentifier("installKw")
+                        Button("Copy Command") {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(command, forType: .string)
+                        }
+                    }
+                    if let failure {
+                        Text(failure).font(.caption).foregroundStyle(.red)
+                    }
                 }
             } header: {
                 Text("Install")
             } footer: {
-                Text("Install in Terminal runs this command and asks for your Mac password. Then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
+                if installed == .installed {
+                    Text("Try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
+                } else {
+                    Text("Install in Terminal runs this command and asks for your Mac password. Then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
+                }
             }
         }
         .formStyle(.grouped)
+        .onAppear(perform: refreshInstalled)
+        // Installing happens in Terminal; coming back to Settings shows the result.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            refreshInstalled()
+        }
     }
 }
 
@@ -331,6 +372,7 @@ struct CommandLineSettings: View {
 private struct BrowserSettings: View {
     @Bindable var model: VaultModel
     let scanner: BrowserScanner
+    var updates: UpdateRelauncher?
     @State private var confirming: Pending?
     @State private var failure: String?
     @State private var changingUnlock = false
@@ -402,7 +444,15 @@ private struct BrowserSettings: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("browserScanProgress")
                 }
-                if let failure {
+                if updates?.pending == true {
+                    HStack {
+                        Label("Keywarden was updated. Browsers and kw reconnect once it restarts.",
+                              systemImage: "arrow.clockwise.circle")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Restart Now") { updates?.relaunch() }
+                    }
+                } else if let failure {
                     Label(failure, systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
                         .textSelection(.enabled)

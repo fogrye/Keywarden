@@ -43,7 +43,7 @@ Requires macOS 26+ and Apple Silicon. Or [download the latest release](../../rel
 
 Releases are Developer ID-signed and notarized. [Build from source](CONTRIBUTING.md).
 
-Update with `brew upgrade --cask keywarden`, or replace the app if installed manually. Disconnect browsers in Settings › Browsers before uninstalling.
+Update with `brew upgrade --cask keywarden`, or replace the app if installed manually. A running Keywarden restarts into the new version by itself, or when the vault next locks if it is unlocked. Disconnect browsers in Settings › Browsers before uninstalling.
 
 <details>
 <summary>Verify release provenance</summary>

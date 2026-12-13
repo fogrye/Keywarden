@@ -185,6 +185,38 @@ final class CLISharedTests: XCTestCase {
     }
 
     @MainActor
+    func testInstallStateFollowsTheSymlink() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("kw-link-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let app = root.appendingPathComponent("Applications/Keywarden.app")
+        let other = root.appendingPathComponent("Old/Keywarden.app")
+        let bin = root.appendingPathComponent("bin")
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let link = bin.appendingPathComponent("kw")
+
+        XCTAssertEqual(CommandLineSettings.installState(link: link, app: app), .missing)
+
+        try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: app.path + "/Contents/Helpers/kw")
+        XCTAssertEqual(CommandLineSettings.installState(link: link, app: app), .installed)
+
+        // Relative links resolve against the link's folder, as the shell does.
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(atPath: link.path,
+                                                   withDestinationPath: "../Applications/Keywarden.app/Contents/Helpers/kw")
+        XCTAssertEqual(CommandLineSettings.installState(link: link, app: app), .installed)
+
+        try FileManager.default.removeItem(at: link)
+        try FileManager.default.createSymbolicLink(atPath: link.path, withDestinationPath: other.path + "/Contents/Helpers/kw")
+        XCTAssertEqual(CommandLineSettings.installState(link: link, app: app),
+                       .otherCopy(other.path + "/Contents/Helpers/kw"))
+
+        // A copied binary isn't tied to any app, so it is shown as another copy too.
+        try FileManager.default.removeItem(at: link)
+        try Data("#!/bin/sh\n".utf8).write(to: link)
+        XCTAssertEqual(CommandLineSettings.installState(link: link, app: app), .otherCopy(link.path))
+    }
+
+    @MainActor
     func testInstallScriptRunsTheCommandAndRemovesItself() throws {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("kw-test-\(UUID().uuidString).command")
         try Data(CommandLineSettings.installScript("echo 'it'\\''s running' && false").utf8).write(to: url)
