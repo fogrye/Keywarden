@@ -14,7 +14,16 @@ impl Error{pub fn new(code:&'static str,message:&'static str)->Self{Self{code,me
 static GENERATION:AtomicU64=AtomicU64::new(1);
 static STATE:LazyLock<Mutex<State>>=LazyLock::new(||Mutex::new(State{cache:None,client:None}));
 static IDENTITY:LazyLock<RwLock<Option<Value>>>=LazyLock::new(||RwLock::new(None));
+/// Serializes everything that changes account state. Never hold it across a wait that depends on the server
+/// without a time limit, and never take it for a cached read: a vault that cannot reach its server must
+/// still show and copy what it has.
 static LANE:LazyLock<tokio::sync::Mutex<()>>=LazyLock::new(||tokio::sync::Mutex::new(()));
+/// Counts changes to the cached vault. A sync fetched outside the lane is only applied if nothing changed meanwhile.
+static MUTATIONS:AtomicU64=AtomicU64::new(0);
+/// Time the server gets to answer a full sync, in milliseconds.
+pub(crate) static SYNC_TIMEOUT_MS:AtomicU64=AtomicU64::new(60_000);
+/// Time the server gets to confirm one item or folder write.
+const WRITE_TIMEOUT:std::time::Duration=std::time::Duration::from_secs(30);
 struct State{cache:Option<Cache>,client:Option<Client>}
 fn current(g:u64)->Result<()>{if GENERATION.load(Ordering::Acquire)==g{Ok(())}else{Err(Error::new("cancelled","Account operation was cancelled."))}}
 fn update_identity(cache:Option<&Cache>,phase:&str){if let Ok(mut identity)=IDENTITY.write(){*identity=cache.map(|c|json!({"accountId":c.account_id,"accountHash":Store::hash(&c.api,&c.account_id),"server":c.api,"email":c.email,"phase":phase,"generation":generation()}));}}
@@ -48,7 +57,20 @@ fn restore()->Result<()> {
  }
  Ok(())
 }
-pub fn dispatch(req:crate::app::Request)->Result<Value>{crate::RUNTIME.block_on(async {let _guard=LANE.lock().await;dispatch_inner(req).await})}
+/// Network-bound steps get a deadline so one dead connection cannot hold the lane for the system's connect timeout.
+async fn within<T>(limit:std::time::Duration,work:impl Future<Output=Result<T>>)->Result<T>{
+ tokio::time::timeout(limit,work).await.unwrap_or_else(|_|Err(Error::new("networkUnavailable","The server did not respond in time.")))
+}
+pub fn dispatch(req:crate::app::Request)->Result<Value>{crate::RUNTIME.block_on(async {
+ use crate::app::Request;
+ match req {
+  // Cached reads and the network half of a sync never wait for the lane, so a stalled connection cannot block them.
+  Request::Item{id}=>{let g=generation();let (cache,client)=authorized()?;let detail=vault::detail(&client,&cache,&id).await?;current(g)?;encode(detail)},
+  Request::Totp{id}=>{let g=generation();let (cache,client)=authorized()?;let code=vault::totp(&client,&cache,&id).await?;current(g)?;Ok(code)},
+  Request::Sync=>sync(generation()).await,
+  other=>{let _guard=LANE.lock().await;dispatch_inner(other).await}
+ }
+})}
 async fn dispatch_inner(req:crate::app::Request)->Result<Value>{
  use crate::app::Request;
  restore()?;let g=generation();
@@ -59,14 +81,12 @@ async fn dispatch_inner(req:crate::app::Request)->Result<Value>{
  Request::UnlockPin{pin}=>unlock_pin(pin,g).await,
  Request::EnrollPin{pin}=>{let (cache,client)=authorized()?;crate::pin::enroll(&client,&cache,&Store::hash(&cache.api,&cache.account_id),&pin)?;Ok(json!({}))},
  Request::DisablePin=>{let cache=state()?.cache.clone().ok_or_else(||Error::new("loggedOut","Sign in first."))?;crate::pin::remove(&Store::hash(&cache.api,&cache.account_id))?;Ok(json!({}))},
- Request::Sync=>sync(g).await,
- Request::Item{id}=>{let (cache,client)=authorized()?;let detail=vault::detail(&client,&cache,&id).await?;current(g)?;encode(detail)},
- Request::Totp{id}=>{let (cache,client)=authorized()?;vault::totp(&client,&cache,&id).await},
- Request::SaveItem{item}=>{let (cache,client)=authorized()?;let id=vault::save_item(&client,&cache,&item).await?;persist(&client,g,Some(id)).await},
- Request::Organize{id,favorite,folder_id}=>{let (cache,client)=authorized()?;vault::organize(&client,&cache,&id,favorite,&folder_id).await?;persist(&client,g,Some(id)).await},
- Request::DeleteItem{id,permanent}=>{let (cache,client)=authorized()?;vault::delete_item(&client,&cache,&id,permanent).await?;persist(&client,g,(!permanent).then_some(id)).await},
- Request::ArchiveItem{id,archived}=>{let (_,client)=authorized()?;vault::set_archived(&client,&id,archived).await?;persist(&client,g,Some(id)).await},
- Request::RestoreItem{id}=>{let (_,client)=authorized()?;vault::restore_item(&client,&id).await?;persist(&client,g,Some(id)).await},
+ Request::Sync|Request::Item{..}|Request::Totp{..}=>Err(Error::new("invalidInput","Invalid account operation.")),
+ Request::SaveItem{item}=>{let (cache,client)=authorized()?;let id=within(WRITE_TIMEOUT,vault::save_item(&client,&cache,&item)).await?;persist(&client,g,Some(id)).await},
+ Request::Organize{id,favorite,folder_id}=>{let (cache,client)=authorized()?;within(WRITE_TIMEOUT,vault::organize(&client,&cache,&id,favorite,&folder_id)).await?;persist(&client,g,Some(id)).await},
+ Request::DeleteItem{id,permanent}=>{let (cache,client)=authorized()?;within(WRITE_TIMEOUT,vault::delete_item(&client,&cache,&id,permanent)).await?;persist(&client,g,(!permanent).then_some(id)).await},
+ Request::ArchiveItem{id,archived}=>{let (_,client)=authorized()?;within(WRITE_TIMEOUT,vault::set_archived(&client,&id,archived)).await?;persist(&client,g,Some(id)).await},
+ Request::RestoreItem{id}=>{let (_,client)=authorized()?;within(WRITE_TIMEOUT,vault::restore_item(&client,&id)).await?;persist(&client,g,Some(id)).await},
  Request::AttachmentDownload{id,attachment_id,path}=>{let (cache,client)=authorized()?;crate::attachments::download(&client,&cache,&id,&attachment_id,&path).await?;current(g)?;Ok(json!({}))},
  Request::AttachmentUpload{id,path}=>{let (cache,client)=authorized()?;crate::attachments::upload(&client,&cache,&id,&path).await?;persist(&client,g,Some(id)).await},
  Request::AttachmentDelete{id,attachment_id}=>{let (cache,client)=authorized()?;crate::attachments::delete(&client,&cache,&id,&attachment_id).await?;persist(&client,g,Some(id)).await},
@@ -91,11 +111,11 @@ async fn dispatch_inner(req:crate::app::Request)->Result<Value>{
   let imported=crate::import::commit(&client,g).await?;current(g)?;
   // The import endpoint does not fill the SDK's repository, so a full sync brings the items in.
   // If that sync fails the import still happened: the app refreshes on its own.
-  let snapshot=sync(g).await.ok();
+  let snapshot=sync_in_lane(g).await.ok();
   Ok(json!({"items":imported.items,"folders":imported.folders,"snapshot":snapshot}))
  },
- Request::SaveFolder{id,name}=>{let (_,client)=authorized()?;vault::save_folder(&client,id.as_deref(),name).await?;persist(&client,g,None).await},
- Request::DeleteFolder{id}=>{let (_,client)=authorized()?;vault::delete_folder(&client,&id).await?;persist(&client,g,None).await},
+ Request::SaveFolder{id,name}=>{let (_,client)=authorized()?;within(WRITE_TIMEOUT,vault::save_folder(&client,id.as_deref(),name)).await?;persist(&client,g,None).await},
+ Request::DeleteFolder{id}=>{let (_,client)=authorized()?;within(WRITE_TIMEOUT,vault::delete_folder(&client,&id)).await?;persist(&client,g,None).await},
  Request::Lock=>{invalidate();Ok(json!({}))},
  Request::Logout=>{
   invalidate();
@@ -137,7 +157,7 @@ async fn persist(client:&Client,g:u64,id:Option<String>)->Result<Value>{
   let mut next=active.cache.clone().ok_or_else(||Error::new("loggedOut","Sign in first."))?;
   next.ciphers=ciphers;next.folders=folders;
   Store::new().commit(&next)?;
-  active.cache=Some(next.clone());
+  active.cache=Some(next.clone());MUTATIONS.fetch_add(1,Ordering::AcqRel);
   next
  };
  current(g)?;
@@ -222,10 +242,31 @@ async fn unlock(password:String,g:u64,key:Option<String>)->Result<Value>{let cac
  let method=if let Some(decrypted_user_key)=key{InitUserCryptoMethod::DecryptedKey{decrypted_user_key}}else{InitUserCryptoMethod::MasterPasswordUnlock{password,master_password_unlock:cache.unlock.clone()}};
  let instance=initialize(&cache,method,tokens).await?;let snapshot=vault::project(&instance,&cache,g).await?;current(g)?;let mut active=state()?;active.client=Some(instance);update_identity(active.cache.as_ref(),"unlocked");serde_json::to_value(snapshot).map_err(|_|Error::new("invalidResponse","Cannot encode vault."))
 }
-async fn sync(g:u64)->Result<Value>{let (cache,instance)=authorized()?;let response=instance.internal.get_api_configurations().api_client.sync_api().get(None).await.map_err(|_|Error::new("networkUnavailable","Unable to sync vault."))?;current(g)?;let next=vault::parse_sync(response,&cache).await?;
+async fn fetch(instance:&Client)->Result<bitwarden_api_api::models::SyncResponseModel>{
+ let limit=std::time::Duration::from_millis(SYNC_TIMEOUT_MS.load(Ordering::Relaxed));
+ within(limit,async{instance.internal.get_api_configurations().api_client.sync_api().get(None).await.map_err(|_|Error::new("networkUnavailable","Unable to sync vault."))}).await
+}
+/// Applies a fetched sync under the lane: everything here is local (decrypt, project, commit).
+async fn apply_sync(g:u64,cache:&Cache,instance:&Client,response:bitwarden_api_api::models::SyncResponseModel)->Result<Value>{
+ current(g)?;let next=vault::parse_sync(response,cache).await?;
  if next.wrapped!=cache.wrapped{return Err(Error::new("sessionExpired","Account cryptography changed; sign in again."))}
  let fresh=initialize(&next,InitUserCryptoMethod::DecryptedKey{decrypted_user_key:instance.crypto().get_user_encryption_key().await.map_err(|_|Error::new("locked","Account key unavailable."))?.to_string()},api::load_tokens(&Store::hash(&next.api,&next.account_id))?).await?;
- let snapshot=vault::project(&fresh,&next,g).await?;current(g)?;Store::new().commit(&next)?;current(g)?;let mut active=state()?;active.cache=Some(next);active.client=Some(fresh);update_identity(active.cache.as_ref(),"unlocked");serde_json::to_value(snapshot).map_err(|_|Error::new("invalidResponse","Cannot encode vault."))
+ let snapshot=vault::project(&fresh,&next,g).await?;current(g)?;Store::new().commit(&next)?;current(g)?;let mut active=state()?;active.cache=Some(next);active.client=Some(fresh);MUTATIONS.fetch_add(1,Ordering::AcqRel);update_identity(active.cache.as_ref(),"unlocked");serde_json::to_value(snapshot).map_err(|_|Error::new("invalidResponse","Cannot encode vault."))
+}
+/// For callers that already hold the lane.
+async fn sync_in_lane(g:u64)->Result<Value>{let (cache,instance)=authorized()?;let response=fetch(&instance).await?;apply_sync(g,&cache,&instance,response).await}
+/// The request waits on the server without the lane, so reads, lock and unlock stay available while it does.
+/// A write that lands meanwhile makes the response stale; fetch again instead of overwriting it.
+async fn sync(g:u64)->Result<Value>{
+ for _ in 0..3 {
+  let seen=MUTATIONS.load(Ordering::Acquire);
+  let (cache,instance)=authorized()?;
+  let response=fetch(&instance).await?;
+  let _guard=LANE.lock().await;
+  if MUTATIONS.load(Ordering::Acquire)!=seen {continue}
+  return apply_sync(g,&cache,&instance,response).await;
+ }
+ Err(Error::new("networkUnavailable","The vault changed while syncing. Try again."))
 }
 pub fn biometric_unlock(text:String,expected:u64)->Result<Value>{crate::RUNTIME.block_on(async {let _guard=LANE.lock().await;current(expected)?;unlock(String::new(),expected,Some(text)).await})}
 pub fn enroll(expected:u64)->Result<()> {
@@ -245,4 +286,34 @@ pub fn enroll(expected:u64)->Result<()> {
   if let Err(error)=current(expected){let _=api::credential(4,&hash,&[]);return Err(error)}
   Ok(())
  })
+}
+
+#[cfg(test)]
+mod tests {
+ use super::*;
+ use crate::app::Request;
+ use std::{sync::mpsc,thread,time::Duration};
+
+ /// A request stuck on the server holds the lane. Cached reads must answer anyway; everything that
+ /// changes state still queues behind it.
+ #[test]
+ fn cached_reads_do_not_queue_behind_the_lane() {
+  let root=std::env::temp_dir().join(format!("bw-lane-{}",uuid::Uuid::new_v4()));
+  unsafe{std::env::set_var("BW_TEST_DATA_DIR",&root);std::env::set_var("BW_TEST_NAMESPACE",uuid::Uuid::new_v4().to_string());}
+  let held=LANE.blocking_lock();
+  let (sender,receiver)=mpsc::channel();
+  let reads=sender.clone();
+  thread::spawn(move||{
+   let item=dispatch(Request::Item{id:"x".into()});
+   let code=dispatch(Request::Totp{id:"x".into()});
+   let _=reads.send((item.err().map(|e|e.code),code.err().map(|e|e.code)));
+  });
+  let (item,code)=receiver.recv_timeout(Duration::from_secs(5)).expect("cached reads waited for the lane");
+  assert_eq!((item,code),(Some("loggedOut"),Some("loggedOut")));
+  thread::spawn(move||{let _=sender.send((dispatch(Request::DisablePin).err().map(|e|e.code),None));});
+  assert!(receiver.recv_timeout(Duration::from_millis(300)).is_err(),"state changes must stay ordered behind the lane");
+  drop(held);
+  assert_eq!(receiver.recv_timeout(Duration::from_secs(5)).expect("queued request ran").0,Some("loggedOut"));
+  let _=std::fs::remove_dir_all(root);
+ }
 }

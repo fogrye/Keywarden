@@ -266,11 +266,15 @@ mod tests {
         }
     }
 
+    /// The e2e tests share the process-wide account state and test environment, so they run one at a time.
+    static E2E: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     /// End-to-end against a disposable server: `BW_E2E_SERVER=http://127.0.0.1:18088 cargo test e2e -- --ignored`.
     /// Registers a fresh account; never point it at a real account's server.
     #[test]
     #[ignore]
     fn e2e_items_round_trip_through_a_real_server() {
+        let _serial = E2E.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let Ok(server) = std::env::var("BW_E2E_SERVER") else { return };
         let root = std::env::temp_dir().join(format!("bw-e2e-{}", uuid::Uuid::new_v4()));
         unsafe {
@@ -650,6 +654,125 @@ mod tests {
             reqwest::Client::new().post(format!("{server}/identity/accounts/register")).json(&body).send().await
         }).unwrap();
         assert!(response.status().is_success(), "register: {}", response.status());
+    }
+
+    /// A TCP proxy in front of `upstream` that can swallow all traffic (a dead connection that
+    /// neither refuses nor answers), or answer the next sync late (so a write can land first).
+    struct Proxy { url: String, stalled: std::sync::Arc<std::sync::atomic::AtomicBool>, late_sync: std::sync::Arc<std::sync::atomic::AtomicBool> }
+
+    fn proxy(upstream: &str) -> Proxy {
+        use std::{io::{Read, Write}, net::{TcpListener, TcpStream}, sync::{Arc, atomic::{AtomicBool, Ordering}}, thread, time::Duration};
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+        let stalled = Arc::new(AtomicBool::new(false));
+        let late_sync = Arc::new(AtomicBool::new(false));
+        let (shared_stalled, shared_late, upstream) = (stalled.clone(), late_sync.clone(), upstream.to_owned());
+        thread::spawn(move || for client in listener.incoming().flatten() {
+            let Ok(server) = TcpStream::connect(&upstream) else { continue };
+            let delayed = Arc::new(AtomicBool::new(false));
+            let (mut from, mut to) = (client.try_clone().unwrap(), server.try_clone().unwrap());
+            let (stalled, late, delayed_up) = (shared_stalled.clone(), shared_late.clone(), delayed.clone());
+            thread::spawn(move || {
+                let mut buffer = [0u8; 16384];
+                while let Ok(count) = from.read(&mut buffer) {
+                    if count == 0 { break }
+                    if stalled.load(Ordering::SeqCst) { continue }
+                    if late.load(Ordering::SeqCst) && buffer[..count].starts_with(b"GET /api/sync") { delayed_up.store(true, Ordering::SeqCst) }
+                    if to.write_all(&buffer[..count]).is_err() { break }
+                }
+            });
+            let (mut from, mut to) = (server, client);
+            let stalled = shared_stalled.clone();
+            thread::spawn(move || {
+                let mut buffer = [0u8; 16384];
+                while let Ok(count) = from.read(&mut buffer) {
+                    if count == 0 { break }
+                    if stalled.load(Ordering::SeqCst) { continue }
+                    if delayed.swap(false, Ordering::SeqCst) { thread::sleep(Duration::from_millis(1500)) }
+                    if to.write_all(&buffer[..count]).is_err() { break }
+                }
+            });
+        });
+        Proxy { url, stalled, late_sync }
+    }
+
+    /// Offline behaviour: with the server not answering, a sync waits for its own deadline only.
+    /// Cached reads, lock and unlock run meanwhile, and a write that lands while a sync response is
+    /// on its way is not overwritten by that older response.
+    #[test]
+    #[ignore]
+    fn e2e_cached_vault_stays_usable_while_the_server_is_unreachable() {
+        use std::{sync::{atomic::Ordering, mpsc}, thread, time::{Duration, Instant}};
+        let _serial = E2E.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let Ok(server) = std::env::var("BW_E2E_SERVER") else { return };
+        let root = std::env::temp_dir().join(format!("bw-e2e-{}", uuid::Uuid::new_v4()));
+        unsafe {
+            std::env::set_var("BW_TEST_DATA_DIR", &root);
+            std::env::set_var("BW_TEST_NAMESPACE", uuid::Uuid::new_v4().to_string());
+        }
+        let email = format!("e2e-{}@example.test", uuid::Uuid::new_v4());
+        let password = format!("e2e-{}", uuid::Uuid::new_v4());
+        register(&server, &email, &password);
+        let link = proxy(server.trim_start_matches("http://").trim_end_matches('/'));
+
+        let timed = |value: Value| {
+            let started = Instant::now();
+            let reply = request(&value.to_string());
+            (reply, started.elapsed())
+        };
+        // A reply that has not arrived after ten seconds means the call is queued behind the stalled sync.
+        let prompt = |value: Value| {
+            let (sender, receiver) = mpsc::channel();
+            thread::spawn(move || { let _ = sender.send(timed(value)); });
+            receiver.recv_timeout(Duration::from_secs(10)).expect("blocked behind the stalled sync")
+        };
+
+        let login = request(&json!({"op":"login","email":email,"password":password,"server":link.url}).to_string());
+        assert_eq!(login["ok"], true, "{login}");
+        let saved = request(&json!({"op":"saveItem","item":{"type":1,"name":"Mail","folderId":null,
+            "login":{"username":"me","password":"first","totp":"JBSWY3DPEHPK3PXP","uris":[]}}}).to_string());
+        assert_eq!(saved["ok"], true, "{saved}");
+        let id = saved["value"]["id"].as_str().unwrap().to_owned();
+
+        // Dead connection: the sync is pending, everything cached still answers at once.
+        crate::account::SYNC_TIMEOUT_MS.store(6000, Ordering::Relaxed);
+        link.stalled.store(true, Ordering::SeqCst);
+        let stalled_sync = thread::spawn(move || timed(json!({"op":"sync"})));
+        thread::sleep(Duration::from_millis(300));
+        let (detail, took) = prompt(json!({"op":"item","id":id}));
+        assert_eq!((detail["ok"].clone(), detail["value"]["item"]["login"]["password"].clone()), (json!(true), json!("first")), "{detail}");
+        assert!(took < Duration::from_secs(2), "item took {took:?}");
+        let (code, took) = prompt(json!({"op":"totp","id":id}));
+        assert_eq!(code["value"]["code"].as_str().map(str::len), Some(6), "{code}");
+        assert!(took < Duration::from_secs(2), "totp took {took:?}");
+        let (locked, _) = prompt(json!({"op":"lock"}));
+        assert_eq!(locked["ok"], true);
+        let (unlocked, took) = prompt(json!({"op":"unlock","password":password}));
+        assert_eq!(unlocked["ok"], true, "{unlocked}");
+        assert!(unlocked["value"]["items"].as_array().unwrap().iter().any(|item| item["id"] == id.as_str()), "cached items are listed");
+        assert!(took < Duration::from_secs(5), "unlock took {took:?}");
+        assert!(!stalled_sync.is_finished(), "the sync had to still be waiting for the server");
+        let (reply, waited) = stalled_sync.join().unwrap();
+        assert_eq!(reply["error"]["code"], "networkUnavailable", "{reply}");
+        assert!(waited >= Duration::from_secs(5) && waited < Duration::from_secs(9), "sync gave up after {waited:?}");
+
+        // Connection back: a response that is older than a write is dropped and fetched again.
+        link.stalled.store(false, Ordering::SeqCst);
+        crate::account::SYNC_TIMEOUT_MS.store(60_000, Ordering::Relaxed);
+        link.late_sync.store(true, Ordering::SeqCst);
+        let slow_sync = thread::spawn(move || timed(json!({"op":"sync"})));
+        thread::sleep(Duration::from_millis(500));
+        let added = request(&json!({"op":"saveItem","item":{"type":2,"name":"Written during sync","folderId":null,"notes":"n"}}).to_string());
+        assert_eq!(added["ok"], true, "{added}");
+        let added_id = added["value"]["id"].clone();
+        link.late_sync.store(false, Ordering::SeqCst);
+        let (synced, _) = slow_sync.join().unwrap();
+        assert_eq!(synced["ok"], true, "{synced}");
+        assert!(synced["value"]["items"].as_array().unwrap().iter().any(|item| item["id"] == added_id),
+            "a stale sync response must not remove an item written meanwhile");
+
+        request(&json!({"op":"logout"}).to_string());
+        let _ = std::fs::remove_dir_all(root);
     }
 
     /// Seeds a disposable account with one item of each kind for UI tests and screenshots:
