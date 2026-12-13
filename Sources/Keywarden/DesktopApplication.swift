@@ -29,7 +29,7 @@ struct KeywardenApp: App {
         .restorationBehavior(.disabled)
 
         Settings {
-            SettingsView(settings: delegate.settings, model: delegate.model)
+            SettingsView(settings: delegate.settings, model: delegate.model, hotkeys: delegate.hotkeys)
         }
 
         MenuBarExtra(isInserted: Bindable(delegate.settings).showsMenuBarIcon) {
@@ -103,6 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = AppSettings()
     let model = VaultModel()
     private(set) var openVault: (() -> Void)?
+    let hotkeys = GlobalHotkeys()
+    private(set) var quickAccess: QuickAccessController?
     private var autoLock: AutoLockController?
     private var activityMonitor: Any?
     private var listener: NativeSocketListener?
@@ -142,12 +144,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         self.autoLock = autoLock
-        model.onPhaseChange = { [weak self] phase in self?.autoLock?.setUnlocked(phase == .unlocked) }
+        model.onPhaseChange = { [weak self] phase in
+            self?.autoLock?.setUnlocked(phase == .unlocked)
+            // Locking must discard whatever the bar decrypted.
+            if phase != .unlocked { self?.quickAccess?.model.dropSecrets() }
+        }
         autoLock.setUnlocked(model.phase == .unlocked)
         // Firefox requests are answered only once the account identity and preferences are loaded,
         // so a cold launch by the native host never reports "not enabled" by mistake.
         if model.isReady { acceptConnections() } else { model.onReady = { [weak self] in self?.acceptConnections() } }
         installActivityMonitor()
+        quickAccess = QuickAccessController(vault: model, settings: settings) { [weak self] id in self?.showInVault(id) }
+        hotkeys.onPress = { [weak self] action in
+            switch action {
+            case .quickAccess: self?.quickAccess?.toggle()
+            case .showVault: self?.openVault?()
+            }
+        }
+        settings.onShortcutsChange = { [weak self] in self?.registerShortcuts() }
+        registerShortcuts()
         DistributedNotificationCenter.default().addObserver(
             forName: Self.showVaultNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.openVault?() } }
@@ -176,6 +191,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Tests must not grab the global shortcuts on the developer's Mac.
+    private func registerShortcuts() {
+        guard !Self.isTestRun else { return }
+        hotkeys.set(settings.quickAccessShortcut, for: .quickAccess)
+        hotkeys.set(settings.showVaultShortcut, for: .showVault)
+    }
+
+    /// Opens the vault window, showing `id` when the vault is unlocked.
+    private func showInVault(_ id: String?) {
+        openVault?()
+        guard let id, model.phase == .unlocked else { return }
+        model.search = ""
+        model.show(.all)
+        model.select(id)
+        if model.editor == nil { model.focusRequest = .list }
+    }
+
+    private static var isTestRun: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return ["XCTestSessionIdentifier", "BW_TEST_NAMESPACE", "BW_UI_TEST_NAMESPACE"].contains { environment[$0] != nil }
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         guard let openVault else { return true } // Let SwiftUI reopen the window itself.
         openVault()
@@ -202,9 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Takes back browser connections another app replaces. Only the copy in Applications does, so
     /// tests and development builds never touch the real browsers' registrations.
     private func keepBrowserConnections() {
-        let environment = ProcessInfo.processInfo.environment
-        guard Installer.isInstalled, ["XCTestSessionIdentifier", "BW_TEST_NAMESPACE", "BW_UI_TEST_NAMESPACE"]
-            .allSatisfy({ environment[$0] == nil }) else { return }
+        guard Installer.isInstalled, !Self.isTestRun else { return }
         let connectionGuard = ConnectionGuard()
         connectionGuard.onReclaim = { _ in Task { @MainActor in BrowserScanner.shared.refresh() } }
         connectionGuard.start()

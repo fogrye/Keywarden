@@ -10,7 +10,8 @@ enum SecureClipboard {
     private static let concealed = NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType")
     private static let transient = NSPasteboard.PasteboardType("org.nspasteboard.TransientType")
 
-    static func copy(_ value: String) {
+    /// `hidesApp: false` keeps Keywarden's windows up after copying: Quick Access copies from over other apps.
+    static func copy(_ value: String, hidesApp: Bool = true) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         guard pasteboard.setString(value, forType: .string) else { return }
@@ -25,7 +26,7 @@ enum SecureClipboard {
                 if !Task.isCancelled { clearIfOwned() }
             }
         }
-        if settings?.minimizeOnCopy == true {
+        if hidesApp, settings?.minimizeOnCopy == true {
             // Hand focus back to the app the value is being pasted into.
             NSApp.hide(nil)
         }

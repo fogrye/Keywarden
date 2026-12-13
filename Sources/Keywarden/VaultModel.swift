@@ -151,6 +151,47 @@ final class VaultModel {
             || item.searchValues.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 
+    /// Quick Access and `kw list`: live items matching `query` by the vault's own search rules,
+    /// best first. Unlike the vault list it filters from one character, since the result count is capped.
+    static func quickMatches(_ items: [VaultItemSummary], folders: [VaultFolder], query: String,
+                             limit: Int = 50) -> [VaultItemSummary] {
+        let live = items.filter { !$0.deleted && !$0.archived }
+        let query = query.trimmingCharacters(in: .whitespaces)
+        let ranked: [(rank: Int, item: VaultItemSummary)]
+        if query.isEmpty {
+            ranked = live.map { (rank: 0, item: $0) }
+        } else if let body = AdvancedSearch.body(of: query) {
+            let advanced = AdvancedSearch(parsing: body)
+            let names = Dictionary(folders.map { ($0.id, $0.name) }) { first, _ in first }
+            ranked = live.compactMap { item -> (rank: Int, item: VaultItemSummary)? in
+                let matches: Bool
+                if body.isEmpty {
+                    matches = true
+                } else if let advanced {
+                    matches = advanced.matches(item, folderName: item.folderId.flatMap { names[$0] })
+                } else {
+                    matches = matchesPlain(item, body)
+                }
+                return matches ? (0, item) : nil
+            }
+        } else {
+            ranked = live.compactMap { item -> (rank: Int, item: VaultItemSummary)? in
+                if item.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil {
+                    return (0, item)
+                }
+                if item.name.localizedCaseInsensitiveContains(query) { return (1, item) }
+                return matchesPlain(item, query) ? (2, item) : nil
+            }
+        }
+        // A stable sort keeps the incoming (name) order within a rank and favourites first.
+        let ordered = ranked.enumerated().sorted { lhs, rhs in
+            if lhs.element.rank != rhs.element.rank { return lhs.element.rank < rhs.element.rank }
+            if lhs.element.item.favorite != rhs.element.item.favorite { return lhs.element.item.favorite }
+            return lhs.offset < rhs.offset
+        }
+        return ordered.prefix(limit).map(\.element.item)
+    }
+
     func count(_ place: SidebarItem) -> Int {
         items.lazy.filter { Self.item($0, belongsTo: place) }.count
     }

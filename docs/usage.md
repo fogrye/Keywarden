@@ -4,7 +4,29 @@
 
 ## Shortcuts
 
-App shortcuts, not global hotkeys. Item actions apply to the current selection; copy and reveal actions respect re-prompt and organization restrictions.
+Item actions apply to the current selection; copy and reveal actions respect re-prompt and organization restrictions. Two shortcuts work from any app; change or clear them in Settings › Preferences › Global Shortcuts.
+
+| Global action | Default |
+| --- | --- |
+| Quick Access | ⌥⇧K |
+| Show Keywarden | none |
+
+### Quick Access
+
+A search bar that floats over the app you are using. Type to filter the vault, then:
+
+| Key | Action |
+| --- | --- |
+| ↑ ↓ | Select a result or field |
+| Return | Copy the password (or the item's main value) and close |
+| ⌘U / ⌘P / ⌘T | Copy username / password / one-time code |
+| → / ← | List the item's fields / back to results |
+| ⌘O / ⇧⌘O | Open the item in Keywarden / open its website |
+| Esc | Close |
+
+When the vault is locked, the bar asks for Touch ID, or opens Keywarden's lock screen when Touch ID isn't set up. Items with master password re-prompt ask first.
+
+### In the app
 
 | Action | Shortcut |
 | --- | --- |
