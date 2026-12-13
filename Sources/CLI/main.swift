@@ -174,7 +174,11 @@ private func resolveValues(_ request: CLIRequest, app: URL?) -> [String] {
 
 // MARK: run
 
-private func ignoreSignal(_ number: Int32) {}
+private func forwardTerminalSignal(_ number: Int32) {
+    guard forwardTarget > 0 else { return }
+    let foreground = tcgetpgrp(STDIN_FILENO)
+    if foreground < 0 || foreground != getpgid(forwardTarget) { kill(forwardTarget, number) }
+}
 
 private func forwardSignal(_ number: Int32) {
     if forwardTarget > 0 { kill(forwardTarget, number) }
@@ -231,10 +235,11 @@ private func runCommand(envFiles: [String], masking: Bool, command: [String], ap
 
     var secrets: [String] = []
     if !names.isEmpty {
-        // Without masking the values reach the command's output, so that is a different request:
-        // approving the masked command must not approve the unmasked one.
+        // The masking choice and context travel with the request, so each is approved separately.
         let request = CLIRequest(op: .resolve, references: names.map { environment[$0]! }, labels: names,
-                                 purpose: .inject, command: masking ? command : ["--no-masking"] + command)
+                                 purpose: .inject, command: command, masking: masking,
+                                 context: RunContext.current(command: command, envFiles: envFiles,
+                                                             environment: environment))
         secrets = resolveValues(request, app: app)
         for (name, value) in zip(names, secrets) { environment[name] = value }
     }
@@ -244,10 +249,10 @@ private func runCommand(envFiles: [String], masking: Bool, command: [String], ap
         execute(command)
     }
 
-    // Plain C handlers: an ignored signal would be inherited by the child. The terminal signals the
-    // child itself for Ctrl-C and Ctrl-\, so those only need to keep kw alive until it exits.
-    signal(SIGINT, ignoreSignal)
-    signal(SIGQUIT, ignoreSignal)
+    // Plain C handlers: an ignored signal would be inherited by the child. Ctrl-C and Ctrl-\ reach
+    // the child from the terminal only while it is in the foreground process group; otherwise forward.
+    signal(SIGINT, forwardTerminalSignal)
+    signal(SIGQUIT, forwardTerminalSignal)
     signal(SIGTERM, forwardSignal)
     signal(SIGHUP, forwardSignal)
 
@@ -310,7 +315,8 @@ private func injectTemplate(input: String?, output: String?, force: Bool, app: U
         for reference in references where SecretReference(reference) == nil {
             fail("\(reference): invalid reference", Status.usage)
         }
-        let values = resolveValues(CLIRequest(op: .resolve, references: references, purpose: .print), app: app)
+        let values = resolveValues(CLIRequest(op: .resolve, references: references, purpose: .print,
+                                              context: RunContext.current(extraFiles: input.map { [$0] } ?? [])), app: app)
         let byReference = Dictionary(uniqueKeysWithValues: zip(references, values))
         let output = NSMutableString(string: template)
         for match in matches.reversed() {
@@ -324,11 +330,14 @@ private func injectTemplate(input: String?, output: String?, force: Bool, app: U
         if !writeAll(STDOUT_FILENO, result) { fail("Could not write the output.") }
         exit(0)
     }
-    let fd = open(output, O_WRONLY | O_CREAT | (force ? O_TRUNC : O_EXCL), 0o600)
+    let flags = O_WRONLY | O_CREAT | O_NOFOLLOW | (force ? O_TRUNC : O_EXCL)
+    let fd = open(output, flags, 0o600)
     guard fd >= 0 else {
         if errno == EEXIST { fail("\(output) exists; use --force") }
+        if errno == ELOOP { fail("\(output) is a symbolic link; refusing to write through it") }
         fail("\(output): \(String(cString: strerror(errno)))")
     }
+    fchmod(fd, 0o600)
     guard writeAll(fd, result), close(fd) == 0 else { fail("\(output): could not write the file") }
     exit(0)
 }
@@ -402,7 +411,8 @@ private func runTool(_ arguments: [String]) -> Never {
         }
 
     case .read(let reference, let newline):
-        let values = resolveValues(CLIRequest(op: .resolve, references: [reference], purpose: .print), app: app)
+        let values = resolveValues(CLIRequest(op: .resolve, references: [reference], purpose: .print,
+                                              context: RunContext.current()), app: app)
         if !writeAll(STDOUT_FILENO, Data((values[0] + (newline ? "\n" : "")).utf8)) {
             fail("Could not write the output.")
         }

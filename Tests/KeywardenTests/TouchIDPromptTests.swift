@@ -15,6 +15,7 @@ final class TouchIDPromptTests: XCTestCase {
         coordinator.cancel(browser)
         coordinator.cancel(other)
         coordinator.cancel(BiometricCoordinator.appConnection)
+        coordinator.cancel(BiometricCoordinator.cliConnection)
     }
 
     /// Browser unlock is on only while its Keychain item exists. A flag planted in UserDefaults,
@@ -57,6 +58,40 @@ final class TouchIDPromptTests: XCTestCase {
         coordinator.release(app, connection: BiometricCoordinator.appConnection)
         XCTAssertNotNil(coordinator.claimPrompt(late, connection: other))
         coordinator.release(late, connection: other)
+    }
+
+    /// The `kw` popup has its own Touch ID slot: closing it cancels its own prompt only, never one
+    /// the lock screen or a browser is showing.
+    func testCancellingTheCLIPromptLeavesOtherPromptsAlone() {
+        XCTAssertNotEqual(BiometricCoordinator.cliConnection, BiometricCoordinator.appConnection)
+        let app = LAContext(), cli = LAContext(), late = LAContext()
+        XCTAssertEqual(coordinator.claimPrompt(app, connection: BiometricCoordinator.appConnection)?.count, 0)
+        XCTAssertNil(coordinator.claimPrompt(cli, connection: BiometricCoordinator.cliConnection),
+                     "The CLI waits while the app prompts instead of displacing it")
+        coordinator.cancel(BiometricCoordinator.cliConnection)
+        XCTAssertNil(coordinator.claimPrompt(late, connection: browser),
+                     "Cancelling the CLI connection must leave the app's prompt in place")
+        coordinator.release(app, connection: BiometricCoordinator.appConnection)
+
+        // Browser prompt in flight: the CLI's cancel leaves it too.
+        let first = LAContext()
+        XCTAssertEqual(coordinator.claimPrompt(first, connection: browser)?.count, 0)
+        coordinator.cancel(BiometricCoordinator.cliConnection)
+        XCTAssertNil(coordinator.claimPrompt(late, connection: other), "The browser prompt is still held")
+        coordinator.release(first, connection: browser)
+
+        // And the CLI's own prompt is the one its cancel removes.
+        XCTAssertEqual(coordinator.claimPrompt(cli, connection: BiometricCoordinator.cliConnection)?.count, 0)
+        coordinator.cancel(BiometricCoordinator.cliConnection)
+        XCTAssertEqual(coordinator.claimPrompt(late, connection: other)?.count, 0)
+        coordinator.release(late, connection: other)
+    }
+
+    /// `kw` approvals use Touch ID where the Mac has it and the Mac password where it doesn't,
+    /// so a Mac without Touch ID still gets a system prompt.
+    func testCLIApprovalFallsBackToTheMacPasswordWithoutTouchID() {
+        XCTAssertEqual(BiometricCoordinator.cliPolicy(canUseBiometrics: true), .deviceOwnerAuthenticationWithBiometrics)
+        XCTAssertEqual(BiometricCoordinator.cliPolicy(canUseBiometrics: false), .deviceOwnerAuthentication)
     }
 
     @MainActor func testSecureEntryRequiresExplicitFocusAcrossWindowLifecycle() async throws {

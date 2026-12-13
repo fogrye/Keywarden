@@ -2,6 +2,33 @@ import XCTest
 @testable import Keywarden
 
 final class CLISharedTests: XCTestCase {
+    // MARK: RunContext
+
+    func testRunContextResolvesExecutableAndFiles() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let bin = directory.appendingPathComponent("bin", isDirectory: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let tool = bin.appendingPathComponent("tool")
+        try Data("#!/bin/sh\n".utf8).write(to: tool)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
+        let plain = directory.appendingPathComponent("plain.txt")
+        try Data("x".utf8).write(to: plain)
+        let link = directory.appendingPathComponent("link.txt")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: plain)
+        let cwd = RunContext.realPath(directory.path, cwd: "/")
+
+        let real = RunContext.realPath(tool.path, cwd: "/")
+        XCTAssertEqual(RunContext.executable("tool", cwd: cwd, path: "/nonexistent:\(bin.path)"), real)
+        XCTAssertEqual(RunContext.executable("./bin/tool", cwd: cwd, path: nil), real)
+        XCTAssertNil(RunContext.executable("missing", cwd: cwd, path: bin.path))
+        XCTAssertNil(RunContext.executable("plain.txt", cwd: cwd, path: directory.path), "not executable")
+
+        let files = RunContext.files(["plain.txt", "link.txt", "--flag", "bin", "gone"], cwd: cwd)
+        XCTAssertEqual(files, [RunContext.realPath(plain.path, cwd: "/")])
+    }
+
     // MARK: SecretReference
 
     func testReferenceParsing() {

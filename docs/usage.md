@@ -113,13 +113,13 @@ DB_PASSWORD=kw://Database/password
 kw run --env-file .env -- ./deploy.sh
 ```
 
-The command gets the real values, and any of them appearing in its stdout or stderr is replaced with `<concealed by Keywarden>`. `--no-masking` turns that off and is approved separately. `kw inject -i config.tpl -o config.yml` does the same for a template; the output file is created with mode 0600 and an existing file is not overwritten without `-f`.
+The command gets the real values, and any of them appearing in its stdout or stderr is replaced with `<concealed by Keywarden>`. Masking is limited: values shorter than 4 bytes are not masked; output written to `/dev/tty`, to files or to the network is not masked; encoded forms (JSON-escaped, base64) are not masked. `--no-masking` turns it off and is approved separately. `kw inject -i config.tpl -o config.yml` does the same for a template; the output file is created with mode 0600, a symbolic link is refused, and an existing file is not overwritten without `-f`.
 
 ### Approvals
 
-Each new request shows a popup naming the app that asked (the terminal or editor), the process chain, the command for `run`, and the references. With Touch ID, one touch approves, and unlocks a locked vault at the same time. Without it, use Approve or Deny; a locked vault opens Keywarden to unlock first. The popup never takes keyboard focus, so a Return typed in the terminal can't approve it. Requests nobody answers time out after 90 seconds.
+Each new request shows a popup naming the app that asked (the terminal or editor), the process chain, the command for `run`, and the references, with a Deny button. You confirm with Touch ID (or your Mac password on a Mac without Touch ID); if the vault is locked and Touch ID unlock is on, the same touch unlocks it. Otherwise a locked vault opens Keywarden so you can unlock it first, then asks for the confirmation. The popup never takes keyboard focus and has no Approve button, so a Return typed in the terminal can't approve it. Requests nobody answers time out after 90 seconds.
 
-The same command with the same references from the same terminal session isn't asked again until the vault locks, you sign out, or the command line is turned off. Items with master password re-prompt always ask.
+The same command with the same references and masking choice, from the same terminal session and working directory, isn't asked again until the vault locks, you sign out, or the command line is turned off. It is asked again if the executable or a file named on the command line (including `--env-file`) changes. Items with master password re-prompt always ask. `kw get` prints values only for name, username and websites; `kw list` searches names, usernames and websites only. An unknown item or missing field is reported only after approval.
 
 ### Exit codes
 

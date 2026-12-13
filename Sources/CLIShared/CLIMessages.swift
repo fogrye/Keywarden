@@ -13,6 +13,16 @@ struct CLIRequest: Codable, Equatable, Sendable {
     var labels: [String]? = nil       // resolve + inject: env names parallel to references (display only)
     var purpose: Purpose? = nil       // resolve
     var command: [String]? = nil      // resolve + inject: argv shown in the approval
+    var masking: Bool? = nil          // resolve + inject: false only for `kw run --no-masking`
+    var context: CLIRunContext? = nil // resolve + inject: what the command will run
+}
+
+/// What `kw run` is about to execute, as `kw` saw it. The app checks `cwd` against the kernel and
+/// hashes the executable and files itself, so an approval covers this exact program and these inputs.
+struct CLIRunContext: Codable, Equatable, Sendable {
+    var cwd: String           // absolute working directory of kw
+    var executable: String?   // absolute resolved path of command[0] (PATH lookup done by kw), nil if not found
+    var files: [String]       // absolute paths of command arguments (and --env-file paths) that are existing regular files
 }
 
 struct CLIResponse: Codable, Equatable, Sendable {

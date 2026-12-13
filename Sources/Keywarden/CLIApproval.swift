@@ -6,10 +6,11 @@ import SwiftUI
 /// What the popup shows and what the user did to it.
 @MainActor @Observable
 private final class CLIApprovalState {
-    enum Click { case approve, deny }
-    var needsClick = false
+    var confirming = false
     var waitingForUnlock = false
-    @ObservationIgnored var click: Click?
+    /// The vault is locked, so items named only by id are not identified yet.
+    var vaultLocked = false
+    @ObservationIgnored var denied = false
     @ObservationIgnored var workDone = false
 }
 
@@ -22,13 +23,19 @@ final class CLIApprovalCoordinator {
 
     private let model: VaultModel
     private let openVault: () -> Void
+    private let authenticate: @MainActor (String) async -> Bool
     private var active = false
     private var queue: [CheckedContinuation<Void, Never>] = []
     private var panel: FloatingPanel?
 
-    init(model: VaultModel, openVault: @escaping () -> Void) {
+    /// `authenticate` shows the system prompt with the given reason and reports success.
+    init(model: VaultModel, openVault: @escaping () -> Void,
+         authenticate: @escaping @MainActor (String) async -> Bool = { reason in
+             await Task.detached { BiometricCoordinator.shared.approvedForCLI(reason: reason) }.value
+         }) {
         self.model = model
         self.openVault = openVault
+        self.authenticate = authenticate
     }
 
     #if DEBUG
@@ -50,6 +57,7 @@ final class CLIApprovalCoordinator {
         return await present(request)
     }
 
+    /// Keywarden's own Touch ID unlock is on and the Mac can evaluate it.
     private var touchIDUsable: Bool {
         model.biometricEnabled
             && LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -57,6 +65,7 @@ final class CLIApprovalCoordinator {
 
     private func present(_ request: CLIAccessRequest) async -> CLIAuthorization {
         let state = CLIApprovalState()
+        state.vaultLocked = model.phase != .unlocked
         let view = CLIApprovalHost(request: request, state: state)
         let host = NSHostingView(rootView: view)
         host.frame = NSRect(origin: .zero, size: host.fittingSize)
@@ -71,7 +80,7 @@ final class CLIApprovalCoordinator {
         self.panel = panel
         panel.orderFrontRegardless()
         let result = await decide(request, state: state)
-        BiometricCoordinator.shared.cancel(BiometricCoordinator.appConnection)
+        BiometricCoordinator.shared.cancel(BiometricCoordinator.cliConnection)
         panel.orderOut(nil)
         panel.contentView = nil
         self.panel = nil
@@ -80,55 +89,61 @@ final class CLIApprovalCoordinator {
 
     private func decide(_ request: CLIAccessRequest, state: CLIApprovalState) async -> CLIAuthorization {
         let model = self.model
+        let authenticate = self.authenticate
         let reason = String(localized: "let \(request.caller.app) use vault items from \(model.email)",
                             comment: "Touch ID prompt: “Keywarden is trying to …”")
+        let unlockReason = String(localized: "unlock \(model.email) and let \(request.caller.app) use vault items",
+                                  comment: "Touch ID prompt: “Keywarden is trying to …”")
         let deadline = ContinuousClock.now + Self.timeout
-        let usable = touchIDUsable
 
-        // Rows that ask for Touch ID run it as `work`; the others wait for a click or the unlock.
-        var work: Task<CLIAuthorization, Never>?
-
-        switch (model.phase == .unlocked, usable) {
-        case (false, true):
-            work = Task { @MainActor in
-                await model.unlockBiometrics()
-                state.workDone = true
-                return model.phase == .unlocked ? .approved : .denied
-            }
-        case (true, true):
-            work = Task { @MainActor in
-                let ok = await Task.detached { BiometricCoordinator.shared.approvedInApp(reason: reason) }.value
+        // Every approval is a system authentication; `work` is the one in flight.
+        func confirm() -> Task<CLIAuthorization, Never> {
+            state.confirming = true
+            return Task { @MainActor in
+                let ok = await authenticate(reason)
                 state.workDone = true
                 return ok ? .approved : .denied
             }
-        case (false, false):
+        }
+        var work: Task<CLIAuthorization, Never>?
+
+        if model.phase == .unlocked {
+            work = confirm()
+        }
+        else if touchIDUsable {
+            // One touch unlocks the vault and approves.
+            state.confirming = true
+            work = Task { @MainActor in
+                let unlocked = await model.unlockBiometrics(reason: unlockReason,
+                                                            connection: BiometricCoordinator.cliConnection)
+                state.workDone = true
+                return unlocked ? .approved : .denied
+            }
+        }
+        else {
             state.waitingForUnlock = true
-            state.needsClick = request.kind != .unlock
             openVault()
-        case (true, false):
-            state.needsClick = true
         }
 
         var outcome: CLIAuthorization?
         while outcome == nil {
-            if state.click == .deny { outcome = .denied }
+            state.vaultLocked = model.phase != .unlocked
+            if state.denied { outcome = .denied }
             else if Task.isCancelled { outcome = .denied }
             else if ContinuousClock.now >= deadline { outcome = .timedOut }
             else if let work {
                 if state.workDone { outcome = await work.value }
             }
-            else if state.waitingForUnlock {
-                if model.phase == .unlocked {
-                    state.waitingForUnlock = false
-                    if request.kind == .unlock { outcome = .approved }
-                }
+            else if state.waitingForUnlock, model.phase == .unlocked {
+                state.waitingForUnlock = false
+                if request.kind == .unlock { outcome = .approved }
+                else { work = confirm() }
             }
-            else if state.click == .approve { outcome = .approved }
             if outcome == nil { try? await Task.sleep(for: .milliseconds(250)) }
         }
         if let work, !state.workDone {
-            // Dismiss the Touch ID dialog, then let the task wind down.
-            BiometricCoordinator.shared.cancel(BiometricCoordinator.appConnection)
+            // Dismiss the system prompt, then let the task wind down.
+            BiometricCoordinator.shared.cancel(BiometricCoordinator.cliConnection)
             work.cancel()
             _ = await work.value
         }
@@ -142,16 +157,65 @@ private struct CLIApprovalHost: View {
     let state: CLIApprovalState
 
     var body: some View {
-        CLIApprovalView(request: request, needsClick: state.needsClick, waitingForUnlock: state.waitingForUnlock,
-                        onApprove: { state.click = .approve }, onDeny: { state.click = .deny })
+        CLIApprovalView(request: request, waitingForUnlock: state.waitingForUnlock, confirming: state.confirming,
+                        vaultLocked: state.vaultLocked, onDeny: { state.denied = true })
+    }
+}
+
+/// How the popup writes out what a process asked for. The text comes from an untrusted process, so
+/// nothing is hidden: commands are shell-quoted, invisible and direction-changing characters are
+/// spelled out, and long text scrolls instead of being cut.
+enum CLIApprovalText {
+    /// Control, format (including bidi and zero-width) and line-separator characters, as `\u{…}`.
+    static func escape(_ text: String) -> String {
+        var out = ""
+        for scalar in text.unicodeScalars {
+            switch scalar.properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator:
+                out += "\\u{" + String(scalar.value, radix: 16, uppercase: true) + "}"
+            default:
+                out.unicodeScalars.append(scalar)
+            }
+        }
+        return out
+    }
+
+    private static let shellSafe = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_@%+=:,./-")
+
+    static func quote(_ argument: String) -> String {
+        if !argument.isEmpty, argument.allSatisfy({ shellSafe.contains($0) }) { return argument }
+        return "'" + argument.replacingOccurrences(of: "'", with: "'\\''") + "'"
+    }
+
+    /// The argv as a shell would read it, with unprintable characters escaped.
+    static func command(_ argv: [String]) -> String {
+        escape(argv.map(quote).joined(separator: " "))
+    }
+}
+
+/// Monospaced, selectable and complete; scrolls beyond 120 pt.
+private struct ScrollingMonospaced<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        ScrollView {
+            content
+                .font(.system(.body, design: .monospaced))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxHeight: 120)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 struct CLIApprovalView: View {
     let request: CLIAccessRequest
-    let needsClick: Bool
     let waitingForUnlock: Bool
-    let onApprove: () -> Void
+    var confirming = false
+    var vaultLocked = false
     let onDeny: () -> Void
 
     private var title: String {
@@ -170,8 +234,7 @@ struct CLIApprovalView: View {
         case .browse: return String(localized: "Names, usernames and websites only. No passwords.")
         case .print: return String(localized: "The values are printed to the requesting process.")
         case .inject:
-            // `kw run --no-masking` sends the flag in front of the command, so it is asked about separately.
-            if request.command.first == "--no-masking" {
+            if !request.masking {
                 return String(localized: "The values go to the command’s environment and can appear in its output.")
             }
             return String(localized: "The values go to the command’s environment and are hidden in its output.")
@@ -183,8 +246,9 @@ struct CLIApprovalView: View {
     }
 
     private func entryLine(_ entry: CLIAccessRequest.Entry) -> String {
-        var line = entry.label.map { "\($0) ← \(entry.reference)" } ?? entry.reference
-        if let name = entry.itemName { line += " (\(name))" }
+        var line = CLIApprovalText.escape(entry.label.map { "\($0) ← \(entry.reference)" } ?? entry.reference)
+        if let name = entry.itemName { line += " (\(CLIApprovalText.escape(name)))" }
+        else if vaultLocked { line += " " + String(localized: "(name shown after unlock)") }
         return line
     }
 
@@ -215,24 +279,24 @@ struct CLIApprovalView: View {
             }
             Divider()
             row("Requested by") {
-                Text(verbatim: (request.caller.chain + ["kw"]).joined(separator: " › "))
+                Text(verbatim: CLIApprovalText.escape((request.caller.chain + ["kw"]).joined(separator: " › ")))
                     .textSelection(.enabled)
             }
             if request.kind == .inject, !request.command.isEmpty {
                 row("Command") {
-                    Text(verbatim: request.command.joined(separator: " "))
-                        .font(.system(.body, design: .monospaced))
-                        .lineLimit(3).truncationMode(.middle)
-                        .help(request.command.joined(separator: " "))
+                    ScrollingMonospaced {
+                        Text(verbatim: CLIApprovalText.command(request.command))
+                    }
                 }
             }
             if !request.entries.isEmpty {
                 row("Items") {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(request.entries.enumerated()), id: \.offset) { _, entry in
-                            Text(verbatim: entryLine(entry))
-                                .font(.system(.body, design: .monospaced))
-                                .lineLimit(1).truncationMode(.middle)
+                    ScrollingMonospaced {
+                        VStack(alignment: .leading, spacing: 2) {
+                            ForEach(Array(request.entries.enumerated()), id: \.offset) { _, entry in
+                                Text(verbatim: entryLine(entry))
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
                         }
                     }
                 }
@@ -240,15 +304,13 @@ struct CLIApprovalView: View {
             if waitingForUnlock {
                 Text("Unlock Keywarden to continue.").font(.callout).foregroundStyle(.secondary)
             }
+            else if confirming {
+                Text("Confirm with Touch ID to continue.").font(.callout).foregroundStyle(.secondary)
+            }
             HStack {
                 Spacer()
                 Button("Deny", action: onDeny)
                     .accessibilityIdentifier("cliDeny")
-                if needsClick {
-                    Button("Approve", action: onApprove)
-                        .disabled(waitingForUnlock)
-                        .accessibilityIdentifier("cliApprove")
-                }
             }
         }
         .padding(20)

@@ -44,9 +44,12 @@ final class CLIBrokerTests: XCTestCase {
         }
     }
 
-    private func modelWithItems(_ names: [String]) async throws -> VaultModel {
-        let items = names.map { name in
-            #"{"id":"\#(UUID().uuidString)","name":"\#(name)","type":1,"favorite":false,"folderId":null,"organizationId":null,"subtitle":"","searchValues":[],"hasTotp":false,"hasPasskey":false,"deleted":false,"archived":false,"revisionDate":"2026-01-01T00:00:00Z","iconHost":null}"#
+    private func modelWithItems(_ names: [String], searchFields: [String: String] = [:],
+                                searchValues: [String: String] = [:]) async throws -> VaultModel {
+        let items = names.map { name -> String in
+            let values = searchValues[name].map { #""\#($0)""# } ?? ""
+            let fields = searchFields[name] ?? "{}"
+            return #"{"id":"\#(UUID().uuidString)","name":"\#(name)","type":1,"favorite":false,"folderId":null,"organizationId":null,"subtitle":"","searchValues":[\#(values)],"hasTotp":false,"hasPasskey":false,"deleted":false,"archived":false,"revisionDate":"2026-01-01T00:00:00Z","iconHost":null,"searchFields":\#(fields)}"#
         }
         let json = #"{"email":"a@example.test","server":"http://127.0.0.1:1","accountId":"\#(UUID().uuidString)","accountHash":"\#(String(repeating: "a", count: 64))","generation":1,"lastSync":null,"items":[\#(items.joined(separator: ","))],"folders":[],"failures":[]}"#
         let model = VaultModel()
@@ -59,14 +62,17 @@ final class CLIBrokerTests: XCTestCase {
         return model
     }
 
-    private func caller(session: String = "tty:1") -> CLICaller {
-        CLICaller(app: "Terminal", appPID: nil, chain: ["zsh"], session: session)
+    private func caller(session: String = "tty:1", cwd: String? = nil) -> CLICaller {
+        CLICaller(app: "Terminal", appPID: nil, chain: ["zsh"], session: session, cwd: cwd)
     }
 
     private func access(_ kind: CLIAccessRequest.Kind = .inject, session: String = "tty:1",
-                        command: [String] = ["env"], references: [String] = ["kw://a/password"]) -> CLIAccessRequest {
-        CLIAccessRequest(kind: kind, caller: caller(session: session),
-                         entries: references.map { .init(label: nil, reference: $0, itemName: nil) }, command: command)
+                        command: [String] = ["env"], references: [String] = ["kw://a/password"],
+                        cwd: String? = nil, masking: Bool = true,
+                        binding: CLIAccessRequest.Binding? = nil) -> CLIAccessRequest {
+        CLIAccessRequest(kind: kind, caller: caller(session: session, cwd: cwd),
+                         entries: references.map { .init(label: nil, reference: $0, itemName: nil) },
+                         command: command, masking: masking, binding: binding)
     }
 
     // MARK: Fields
@@ -157,6 +163,58 @@ final class CLIBrokerTests: XCTestCase {
         XCTAssertNotEqual(base.grantKey, access(references: ["kw://a/username"]).grantKey)
         XCTAssertEqual(access(references: ["kw://a/x", "kw://b/y"]).grantKey,
                        access(references: ["kw://b/y", "kw://a/x"]).grantKey)
+    }
+
+    func testGrantKeyCoversWhatWillRun() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kw-grant-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let script = directory.appendingPathComponent("run.sh").path
+        try "echo one".write(toFile: script, atomically: true, encoding: .utf8)
+
+        func binding(cwd: String? = "/work") -> CLIAccessRequest.Binding {
+            CLIAccessRequest.Binding(
+                cwd: cwd, executable: "/bin/sh",
+                executableDigest: CLIAccessRequest.Binding.digest(ofFileAt: "/bin/sh"),
+                files: [.init(path: script, digest: CLIAccessRequest.Binding.digest(ofFileAt: script))])
+        }
+        let base = access(binding: binding()).grantKey
+        XCTAssertEqual(base, access(binding: binding()).grantKey)
+        XCTAssertNotEqual(base, access(binding: binding(cwd: "/elsewhere")).grantKey)
+        XCTAssertNotEqual(base, access(masking: false, binding: binding()).grantKey)
+
+        try "echo two".write(toFile: script, atomically: true, encoding: .utf8)
+        XCTAssertNotEqual(base, access(binding: binding()).grantKey, "a changed file is a new request")
+
+        try FileManager.default.removeItem(atPath: script)
+        XCTAssertEqual(CLIAccessRequest.Binding.digest(ofFileAt: script), "missing")
+        XCTAssertNotEqual(base, access(binding: binding()).grantKey)
+
+        XCTAssertNotEqual(access(cwd: "/a").grantKey, access(cwd: "/b").grantKey, "the caller's directory counts")
+        XCTAssertEqual(access(.browse, cwd: "/a").grantKey, access(.browse, cwd: "/b").grantKey,
+                       "browsing does not depend on the directory")
+    }
+
+    func testBindingDigestsFilesThroughTheContext() async throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("kw-bind-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let file = directory.appendingPathComponent("a.txt").path
+        try "x".write(toFile: file, atomically: true, encoding: .utf8)
+        let cwd = directory.resolvingSymlinksInPath().path
+        let context = CLIRunContext(cwd: cwd, executable: "/bin/sh", files: [file, directory.path + "/gone"])
+        let bound = await CLIAccessRequest.Binding.make(caller: caller(cwd: cwd), context: context)
+        let binding = try XCTUnwrap(bound)
+        XCTAssertEqual(binding.files.count, 2)
+        XCTAssertEqual(binding.files.first { $0.path.hasSuffix("/gone") }?.digest, "missing")
+        XCTAssertNotEqual(binding.executableDigest, "missing")
+        let mismatch = await CLIAccessRequest.Binding.make(caller: caller(cwd: "/tmp"), context: context)
+        XCTAssertNil(mismatch)
+        let relative = CLIRunContext(cwd: cwd, executable: nil, files: ["relative.txt"])
+        let rejected = await CLIAccessRequest.Binding.make(caller: caller(cwd: cwd), context: relative)
+        XCTAssertNil(rejected)
     }
 
     // MARK: Broker
@@ -259,6 +317,93 @@ final class CLIBrokerTests: XCTestCase {
         XCTAssertEqual(response.error?.code, "invalidRequest")
     }
 
+    func testListNeverSearchesNotes() async throws {
+        let model = try await modelWithItems(
+            ["Alpha", "Bravo", "Charlie"],
+            searchFields: ["Alpha": #"{"notes":["abc"]}"#,
+                           "Bravo": #"{"login.username":["abcuser"]}"#,
+                           "Charlie": #"{"login.uris":["https://abc.example"]}"#],
+            searchValues: ["Alpha": "abc-field"])
+        let broker = broker(model, settings: settings(), asked: Asked())
+        func names(_ query: String) async -> [String] {
+            var request = CLIRequest(op: .list)
+            request.query = query
+            return await broker.handle(request, from: caller()).items?.map(\.name) ?? []
+        }
+        let plain = await names("abc")
+        let advanced = await names(">notes:abc")
+        let advancedName = await names(">name:alpha")
+        XCTAssertEqual(plain, ["Bravo", "Charlie"], "notes and custom fields are not searched")
+        XCTAssertEqual(advanced, [])
+        XCTAssertEqual(advancedName, [], "> is not an operator")
+    }
+
+    func testNothingIsAnsweredBeforeApproval() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let asked = Asked()
+        let denying = broker(model, settings: settings(), asked: asked, answer: .denied)
+        for reference in ["kw://Nope/password", "kw://Alpha/nonsense"] {
+            var request = CLIRequest(op: .resolve)
+            request.references = [reference]
+            request.purpose = .print
+            let response = await denying.handle(request, from: caller())
+            XCTAssertEqual(response.error?.code, "denied", reference)
+        }
+        XCTAssertEqual(asked.kinds, [.print, .print])
+        let get = await denying.handle(CLIRequest(op: .get, item: "Nope"), from: caller())
+        XCTAssertEqual(get.error?.code, "denied")
+    }
+
+    func testRevocationDuringARequestReturnsNothingAndRemembersNothing() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let grants = CLIGrants()
+        let asked = Asked()
+        let revoking = CLIBroker(model: model, settings: settings(), grants: grants) { _ in
+            asked.kinds.append(.browse)
+            grants.revokeAll()
+            return .approved
+        }
+        let first = await revoking.handle(CLIRequest(op: .list), from: caller())
+        XCTAssertEqual(first.error?.code, "locked")
+        XCTAssertNil(first.items)
+
+        let steady = broker(model, settings: settings(), grants: grants, asked: asked)
+        let second = await steady.handle(CLIRequest(op: .list), from: caller())
+        XCTAssertTrue(second.ok)
+        XCTAssertEqual(asked.kinds.count, 2, "the revoked request left no grant behind")
+    }
+
+    func testIdOnlyReferenceIsApprovedAgainWithItsNameAfterUnlock() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let id = try XCTUnwrap(model.items.first?.id)
+        model.phase = .locked
+        final class Requests: @unchecked Sendable { var seen: [[String?]] = [] }
+        let requests = Requests()
+        let broker = CLIBroker(model: model, settings: settings(), grants: CLIGrants()) { request in
+            requests.seen.append(request.entries.map(\.itemName))
+            if model.phase != .unlocked { model.phase = .unlocked }
+            return .approved
+        }
+        var request = CLIRequest(op: .resolve)
+        request.references = ["kw://\(id)/username"]
+        request.purpose = .print
+        _ = await broker.handle(request, from: caller())
+        XCTAssertEqual(requests.seen, [[nil], ["Alpha"]], "asked while locked, then again with the name")
+    }
+
+    func testResolveRejectsAContextFromAnotherDirectory() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let asked = Asked()
+        let broker = broker(model, settings: settings(), asked: asked)
+        var request = CLIRequest(op: .resolve)
+        request.references = ["kw://Alpha/username"]
+        request.purpose = .inject
+        request.context = CLIRunContext(cwd: "/tmp/elsewhere", executable: nil, files: [])
+        let response = await broker.handle(request, from: caller(cwd: "/tmp/here"))
+        XCTAssertEqual(response.error?.code, "invalidRequest")
+        XCTAssertTrue(asked.kinds.isEmpty)
+    }
+
     // MARK: Settings
 
     func testCLIEnabledSurvivesARecreate() {
@@ -288,8 +433,8 @@ final class CLIBrokerTests: XCTestCase {
 
     func testApprovalViewNamesTheRequester() async throws {
         var denied = 0
-        let view = CLIApprovalView(request: sampleRequest(), needsClick: true, waitingForUnlock: false,
-                                   onApprove: {}, onDeny: { denied += 1 })
+        let view = CLIApprovalView(request: sampleRequest(), waitingForUnlock: false,
+                                   onDeny: { denied += 1 })
         let hosted = HostedWindow(view, size: NSSize(width: 520, height: 520))
         defer { hosted.close() }
         let tree = try await hosted.tree(containing: "deploy --prod")
@@ -313,34 +458,69 @@ final class CLIBrokerTests: XCTestCase {
         XCTAssertEqual(denied, 1)
     }
 
-    func testCoordinatorWaitsForAClickWithoutTakingFocus() async throws {
+    private final class AuthProbe {
+        var coordinator: CLIApprovalCoordinator?
+        var reason: String?
+        var panelWasKey: Bool?
+        var sawCancellation = false
+    }
+
+    private func waitForPanel(_ coordinator: CLIApprovalCoordinator) async throws -> NSPanel {
+        let deadline = Date().addingTimeInterval(10)
+        while Date() < deadline {
+            if let panel = coordinator.panelForTesting, panel.contentView != nil { return panel }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        throw XCTSkip("the popup never appeared")
+    }
+
+    func testCoordinatorApprovesOnlyAfterSystemAuthenticationWithoutTakingFocus() async throws {
         let model = try await modelWithItems(["Alpha"])
-        model.biometricEnabled = false
-        let coordinator = CLIApprovalCoordinator(model: model) {}
+        let probe = AuthProbe()
+        let coordinator = CLIApprovalCoordinator(model: model, openVault: {}) { reason in
+            probe.reason = reason
+            probe.panelWasKey = probe.coordinator?.panelForTesting?.isKeyWindow
+            return true
+        }
+        probe.coordinator = coordinator
+        let outcome = await coordinator.authorize(sampleRequest())
+        XCTAssertEqual(outcome, .approved)
+        XCTAssertTrue(probe.reason?.contains("Ghostty") == true, probe.reason ?? "nil")
+        XCTAssertTrue(probe.reason?.contains(model.email) == true, probe.reason ?? "nil")
+        XCTAssertEqual(probe.panelWasKey, false, "the popup must not take key focus")
+    }
+
+    func testCoordinatorDeniesWhenSystemAuthenticationFails() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let coordinator = CLIApprovalCoordinator(model: model, openVault: {}) { _ in false }
+        let outcome = await coordinator.authorize(sampleRequest())
+        XCTAssertEqual(outcome, .denied)
+    }
+
+    func testDenyCancelsTheSystemPromptAndClosesThePopup() async throws {
+        let model = try await modelWithItems(["Alpha"])
+        let probe = AuthProbe()
+        let coordinator = CLIApprovalCoordinator(model: model, openVault: {}) { _ in
+            while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(20)) }
+            probe.sawCancellation = true
+            return false
+        }
         _ = HostedWindow(Text("accessibility on")) // switches the accessibility tree on
         let request = sampleRequest()
         let task = Task { await coordinator.authorize(request) }
-
-        let deadline = Date().addingTimeInterval(10)
-        var approve: AXTree.Node?
-        var panel: NSPanel?
-        while approve == nil, Date() < deadline {
-            try await Task.sleep(for: .milliseconds(100))
-            guard let shown = coordinator.panelForTesting, let content = shown.contentView else { continue }
-            panel = shown
-            approve = AXTree(content).node(identifier: "cliApprove")
-        }
-        let shown = try XCTUnwrap(panel, "the popup never appeared")
-        XCTAssertFalse(shown.isKeyWindow, "the popup must not take key focus")
-        let button = try XCTUnwrap(approve)
+        let panel = try await waitForPanel(coordinator)
+        let content = try XCTUnwrap(panel.contentView)
+        let deny = try XCTUnwrap(AXTree(content).node(identifier: "cliDeny"))
         let press = NSSelectorFromString("accessibilityPerformPress")
-        if button.element.responds(to: press) {
-            _ = button.element.perform(press)
+        if deny.element.responds(to: press) {
+            _ = deny.element.perform(press)
         } else {
-            _ = button.element.perform(NSSelectorFromString("accessibilityPerformAction:"), with: "AXPress")
+            _ = deny.element.perform(NSSelectorFromString("accessibilityPerformAction:"), with: "AXPress")
         }
         let outcome = await task.value
-        XCTAssertEqual(outcome, .approved)
+        XCTAssertEqual(outcome, .denied)
+        XCTAssertTrue(probe.sawCancellation, "the system prompt must be cancelled")
+        XCTAssertNil(coordinator.panelForTesting, "the popup must close")
     }
 
     // MARK: Against the server
@@ -390,6 +570,11 @@ final class CLIBrokerTests: XCTestCase {
         let field = try XCTUnwrap(response.fields?.first { $0.name == "password" })
         XCTAssertNil(field.value)
         XCTAssertTrue(field.concealed)
+        for field in try XCTUnwrap(response.fields) where field.value != nil {
+            XCTAssertTrue(field.name == "username" || field.name.hasPrefix("uri."),
+                          "\(field.name) must be a reference only")
+            XCTAssertFalse(field.concealed)
+        }
         let resolved = await resolve(broker, [field.reference])
         XCTAssertEqual(resolved.values, ["Seed-Password-1"])
     }

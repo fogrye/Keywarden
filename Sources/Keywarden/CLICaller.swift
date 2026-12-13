@@ -9,6 +9,8 @@ struct CLICaller: Equatable, Sendable {
     let chain: [String]
     /// Scope of remembered approvals.
     let session: String
+    /// The working directory of `kw`, read from the kernel; nil when it can't be read.
+    var cwd: String? = nil
 
     private struct Proc {
         var pid: pid_t
@@ -41,6 +43,17 @@ struct CLICaller: Equatable, Sendable {
             $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXCOMLEN) + 1) { String(cString: $0) }
         }
         return Proc(pid: pid, ppid: kinfo.kp_eproc.e_ppid, name: name, tty: 0, leader: false, hasTTY: false, start: 0)
+    }
+
+    /// The current directory of `pid` as the kernel records it.
+    private nonisolated static func workingDirectory(_ pid: pid_t) -> String? {
+        var info = proc_vnodepathinfo()
+        let size = Int32(MemoryLayout<proc_vnodepathinfo>.size)
+        guard proc_pidinfo(pid, PROC_PIDVNODEPATHINFO, 0, &info, size) == size else { return nil }
+        let path = withUnsafePointer(to: &info.pvi_cdir.vip_path) {
+            $0.withMemoryRebound(to: CChar.self, capacity: Int(MAXPATHLEN)) { String(cString: $0) }
+        }
+        return path.isEmpty ? nil : path
     }
 
     nonisolated static func of(_ pid: pid_t) -> CLICaller {
@@ -78,6 +91,7 @@ struct CLICaller: Equatable, Sendable {
         } else {
             session = "proc:\(kw.ppid)"
         }
-        return CLICaller(app: app, appPID: appPID, chain: Array(chain), session: session)
+        return CLICaller(app: app, appPID: appPID, chain: Array(chain), session: session,
+                         cwd: workingDirectory(pid))
     }
 }

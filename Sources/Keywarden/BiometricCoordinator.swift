@@ -12,6 +12,9 @@ final class BiometricCoordinator: @unchecked Sendable {
     private var requesters: [UInt64: String] = [:]
     /// The app's own unlock, as opposed to a browser connection.
     static let appConnection: UInt64 = 0
+    /// The `kw` approval popup. Browser connections count up from 1, so this never collides, and
+    /// closing the popup cancels only its own prompt.
+    static let cliConnection: UInt64 = .max
     private var account: (id: String, hash: String, server: String, email: String)?
     private var browserEnabled = false
     /// Why the last authorized read returned nothing, for the app's own unlock screen.
@@ -117,18 +120,38 @@ final class BiometricCoordinator: @unchecked Sendable {
         confirm(connection: Self.appConnection, reason: reason)
     }
 
-    private func confirm(connection: UInt64, reason: String) -> Bool {
+    /// System confirmation for a `kw` request: Touch ID when the Mac has it, otherwise the Mac password.
+    /// Independent of Keywarden's own Touch ID setting.
+    func approvedForCLI(reason: String) -> Bool {
+        confirm(connection: Self.cliConnection, reason: reason, allowPassword: true)
+    }
+
+    /// Touch ID when it can be evaluated, otherwise the device password.
+    static func cliPolicy(canUseBiometrics: Bool) -> LAPolicy {
+        canUseBiometrics ? .deviceOwnerAuthenticationWithBiometrics : .deviceOwnerAuthentication
+    }
+
+    private func confirm(connection: UInt64, reason: String, allowPassword: Bool = false) -> Bool {
         let context = LAContext()
-        context.localizedFallbackTitle = ""
         lock.lock()
         guard let displaced = claimPrompt(context, connection: connection) else { lock.unlock(); return false }
         lock.unlock()
         displaced.forEach { $0.invalidate() }
         defer { release(context, connection: connection) }
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return false }
+        let canUseBiometrics = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        let policy: LAPolicy = allowPassword
+            ? Self.cliPolicy(canUseBiometrics: canUseBiometrics)
+            : .deviceOwnerAuthenticationWithBiometrics
+        if policy == .deviceOwnerAuthenticationWithBiometrics {
+            guard canUseBiometrics else { return false }
+            context.localizedFallbackTitle = ""
+        }
+        else {
+            guard context.canEvaluatePolicy(policy, error: nil) else { return false }
+        }
         let done = DispatchSemaphore(value: 0)
         let result = OSAllocatedUnfairLock(initialState: false)
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason) { accepted, _ in
+        context.evaluatePolicy(policy, localizedReason: reason) { accepted, _ in
             result.withLock { $0 = accepted }
             done.signal()
         }
@@ -136,13 +159,14 @@ final class BiometricCoordinator: @unchecked Sendable {
         return result.withLock { $0 }
     }
 
-    func readAuthorizedEnrollment(id: String, connection: UInt64, browser: Bool) -> Data? {
+    /// `reason` replaces the default text for the connection, for callers that name their own requester.
+    func readAuthorizedEnrollment(id: String, connection: UInt64, browser: Bool, reason: String? = nil) -> Data? {
         guard !Task.isCancelled, let account = identity(id, browser: browser) else { return nil }
         let context = LAContext()
         context.localizedFallbackTitle = ""
         lock.lock()
-        context.localizedReason = reason(connection: connection, email: account.email, server: account.server,
-                                         releasesKey: true)
+        context.localizedReason = reason ?? self.reason(connection: connection, email: account.email,
+                                                        server: account.server, releasesKey: true)
         guard let displaced = claimPrompt(context, connection: connection) else {
             lastFailure = String(localized: "Another Touch ID request is in progress.")
             lock.unlock()

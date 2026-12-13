@@ -75,7 +75,13 @@ final class CLIServiceTests: XCTestCase {
         let settings = AppSettings(defaults: nil, secure: .memory())
         settings.cliEnabled = true
         let broker = CLIBroker(model: model, settings: settings, grants: CLIGrants()) { _ in .approved }
-        let listener = try NativeSocketListener(socket: "cli.sock", lock: "cli.lock")
+        let listener: NativeSocketListener
+        do {
+            listener = try NativeSocketListener(socket: "cli.sock", lock: "cli.lock")
+        } catch TransportFailure.unavailable {
+            // `kw` always connects to cli.sock; a running Keywarden (often relaunched by a browser) owns it.
+            throw XCTSkip("Another Keywarden is serving cli.sock; quit it to run this test")
+        }
         let recorder = Recorder()
         let service = CLIService(listener: listener, team: team) { request, caller in
             recorder.add(caller)
