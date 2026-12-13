@@ -13,7 +13,7 @@ Keywarden implements most, but not all, of the official Bitwarden client's funct
 
 ## The vault, without the browser
 
-Open the window and search is already focused. Find an item, copy a password or one-time code, get back to work. Arrow keys move between search results and copyable fields; direct shortcuts handle the common actions.
+Open the window and the item list has focus; ⌘F jumps to search. Find an item, copy a password or one-time code, get back to work. Arrow keys move between items and copyable fields; direct shortcuts handle the common actions.
 
 Logins, cards, identities, notes, SSH keys, bank accounts, driver's licenses and passports. Live one-time codes, passkey details, custom fields, attachments and password history alongside the item.
 
