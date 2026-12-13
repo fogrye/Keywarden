@@ -148,4 +148,20 @@ final class LocalizationTests: XCTestCase {
             XCTAssertTrue(reason.contains(email) && reason.contains(browser), "\(language): \(reason)")
         }
     }
+
+    func testCLIPromptNamesTheRequesterAndAccount() {
+        let email = "user@example.com", app = "Terminal"
+        for language in Self.languages {
+            let reason = text("let \(app) use vault items from \(email)", language)
+            XCTAssertTrue(reason.contains(email) && reason.contains(app), "\(language): \(reason)")
+        }
+    }
+
+    func testCLIUnlockPromptNamesTheAccountAndRequester() {
+        let email = "user@example.com", app = "Terminal"
+        for language in Self.languages {
+            let reason = text("unlock \(email) and let \(app) use vault items", language)
+            XCTAssertTrue(reason.contains(email) && reason.contains(app), "\(language): \(reason)")
+        }
+    }
 }

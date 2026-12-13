@@ -99,6 +99,8 @@ private struct SecuritySnapshot: Codable {
     var lockOnSystemLock: Bool
     var lockOnWindowClose: Bool
     var clearClipboardSeconds: Int
+    /// Optional: records saved before the command-line tool existed lack it.
+    var cliEnabled: Bool?
 }
 
 private let settingsLog = Logger(subsystem: "xyz.kuvshynov.Keywarden", category: "core")
@@ -146,6 +148,11 @@ final class AppSettings {
     var lockOnWindowClose: Bool {
         didSet { saveSecurity(); onChange?() }
     }
+    /// Lets the `kw` tool ask for vault items. Kept with the security settings so another process cannot switch it on.
+    var cliEnabled: Bool {
+        didSet { saveSecurity(); onCLIChange?() }
+    }
+    var onCLIChange: (() -> Void)?
 
     // Preferences
     var clearClipboardSeconds: Int {
@@ -221,6 +228,7 @@ final class AppSettings {
         timeoutAction = TimeoutAction(rawValue: snapshot.timeoutAction) ?? .lock
         lockOnSystemLock = snapshot.lockOnSystemLock
         lockOnWindowClose = snapshot.lockOnWindowClose
+        cliEnabled = snapshot.cliEnabled ?? false
         clearClipboardSeconds = Self.clipboardChoices.contains { $0.seconds == snapshot.clearClipboardSeconds }
             ? snapshot.clearClipboardSeconds : 60
         minimizeOnCopy = Self.boolean(defaults, "minimizeOnCopy", fallback: false)
@@ -242,7 +250,7 @@ final class AppSettings {
 
     private static let defaultSecurity = SecuritySnapshot(
         vaultTimeout: VaultTimeout.minutes(15).stored, timeoutAction: TimeoutAction.lock.rawValue,
-        lockOnSystemLock: true, lockOnWindowClose: false, clearClipboardSeconds: 60)
+        lockOnSystemLock: true, lockOnWindowClose: false, clearClipboardSeconds: 60, cliEnabled: false)
 
     private static func legacySecurity(_ defaults: UserDefaults) -> SecuritySnapshot {
         var snapshot = defaultSecurity
@@ -266,7 +274,7 @@ final class AppSettings {
         let snapshot = SecuritySnapshot(
             vaultTimeout: vaultTimeout.stored, timeoutAction: timeoutAction.rawValue,
             lockOnSystemLock: lockOnSystemLock, lockOnWindowClose: lockOnWindowClose,
-            clearClipboardSeconds: clearClipboardSeconds)
+            clearClipboardSeconds: clearClipboardSeconds, cliEnabled: cliEnabled)
         do {
             try secure.save(try JSONEncoder().encode(snapshot))
             return true

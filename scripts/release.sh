@@ -70,7 +70,7 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$OUT/export" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" -allowProvisioningUpdates "${xcauth[@]}" >>"$LOG" 2>&1 \
   || fail "Export failed (a Developer ID Application certificate is needed: Xcode › Settings › Accounts › Manage Certificates)"
 
-for code in "$APP" "$APP/Contents/Helpers/keywarden-native-host"; do
+for code in "$APP" "$APP/Contents/Helpers/keywarden-native-host" "$APP/Contents/Helpers/kw"; do
   codesign --verify --strict "$code"
   codesign -d --entitlements - "$code" 2>/dev/null | grep -q get-task-allow && { print -u2 "$code is debuggable"; exit 1; }
 done

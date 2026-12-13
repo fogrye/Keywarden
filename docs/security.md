@@ -8,3 +8,22 @@
 - Locking discards decrypted state, drafts, revealed fields and owned clipboard contents.
 - Server errors are logged to stderr (`[keywarden] …`) without request bodies.
 
+## Command line (`kw`)
+
+How to use it: [Command line](cli.md).
+
+- Off by default. The switch is stored in the Keychain with the other security settings, so another app running as you can't turn it on.
+- Keywarden answers only a `kw` signed by the same team, checked from the kernel's audit token for the connecting process; `kw` checks the app the same way before sending anything. `kw` has no Keychain access and never sees the master password or the vault key.
+- Approval is per caller. The terminal session and process chain shown in the popup are read from the kernel, not from anything the client sends. The popup never takes keyboard focus, and unanswered requests time out after 90 seconds.
+- `list` and `get` never return concealed values. Items with master password re-prompt always ask again.
+- Approvals are kept in memory only, and dropped when the vault locks, you sign out or the command line is turned off. An approval covers the same command, references, masking choice and working directory, and the same contents of the executable and of any files named on the command line (including `--env-file`). Other changes to the environment are not covered.
+- `kw get` prints values only for name, username and websites. `kw list` searches names, usernames and websites only. Errors such as an unknown item or a missing field are reported only after approval.
+- Every approval is a system authentication naming the requesting app and your account: Touch ID, or the Mac password on a Mac without Touch ID. The popup only shows the details and a Deny button, so nothing can approve a request by clicking or typing Return. Only `kw unlock` is approved by unlocking the vault itself.
+
+Limits:
+
+- An agent or script that can run arbitrary commands in an approved terminal session can repeat an approved request.
+- Masking covers only the command's stdout and stderr. Values shorter than 4 bytes are not masked. Output written to `/dev/tty`, to files or over the network is not masked, and neither are encoded forms of a value (JSON-escaped, base64 and so on).
+
+For coding agents, use `kw run` with references in the environment or a `.env` file: the values reach the command but not the agent's transcript.
+

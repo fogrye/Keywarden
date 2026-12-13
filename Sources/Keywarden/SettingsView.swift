@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 import SwiftUI
 
-enum SettingsTab: Hashable, CaseIterable { case security, preferences, browsers, app }
+enum SettingsTab: Hashable, CaseIterable { case security, preferences, browsers, commandLine, app }
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
@@ -21,6 +21,9 @@ struct SettingsView: View {
             }
             Tab("Browsers", systemImage: "puzzlepiece.extension", value: .browsers) {
                 BrowserSettings(model: model, scanner: scanner)
+            }
+            Tab("Command Line", systemImage: "terminal", value: SettingsTab.commandLine) {
+                CommandLineSettings(settings: settings, model: model)
             }
             Tab("App", systemImage: "menubar.rectangle", value: SettingsTab.app) {
                 AppLevelSettings(settings: settings)
@@ -232,6 +235,91 @@ private struct PreferenceSettings: View {
                     Text("Show website icons")
                     Text("Loads each login’s icon from your server’s icon service. Only the website’s domain is sent.")
                 }
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Command line
+
+struct CommandLineSettings: View {
+    @Bindable var settings: AppSettings
+    @Bindable var model: VaultModel
+
+    private var command: String { Self.installCommand(app: Bundle.main.bundleURL) }
+    @State private var failure: String?
+
+    static func installCommand(app: URL) -> String {
+        let helper = (app.path + "/Contents/Helpers/kw").replacingOccurrences(of: "'", with: "'\\''")
+        return "sudo mkdir -p /usr/local/bin && sudo ln -sf '\(helper)' /usr/local/bin/kw"
+    }
+
+    /// A Terminal script that runs `command`, says how it went and deletes itself.
+    static func installScript(_ command: String) -> String {
+        """
+        #!/bin/zsh
+        rm -f "$0"
+        echo '\(command.replacingOccurrences(of: "'", with: "'\\''"))'
+        if \(command); then
+          echo; /usr/local/bin/kw --version && echo 'Installed. Try: kw --help'
+        else
+          echo; echo 'kw was not installed.'
+        fi
+
+        """
+    }
+
+    /// Opens Terminal running the install command, so the password prompt for sudo is the system's own.
+    private func installInTerminal() {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("install-kw-\(UUID().uuidString).command")
+        do {
+            try Data(Self.installScript(command).utf8).write(to: url, options: .withoutOverwriting)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
+            guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
+                throw CocoaError(.fileNoSuchFile)
+            }
+            NSWorkspace.shared.open([url], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
+        } catch {
+            failure = String(localized: "Couldn’t open Terminal. Copy the command and run it yourself.")
+        }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: $settings.cliEnabled) {
+                    Text("Allow the kw command-line tool")
+                    Text("Lets kw in a terminal ask Keywarden for vault items. Each new request is shown for approval.")
+                }
+                .unavailable(model.phase != .unlocked)
+                .accessibilityIdentifier("cliEnabled")
+            } footer: {
+                if model.phase != .unlocked {
+                    Text("Unlock the vault to change this.")
+                }
+            }
+
+            Section {
+                Text(verbatim: command)
+                    .font(.system(.caption, design: .monospaced))
+                    .textSelection(.enabled)
+                HStack {
+                    Button("Install in Terminal", action: installInTerminal)
+                        .accessibilityIdentifier("installKw")
+                    Button("Copy Command") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(command, forType: .string)
+                    }
+                }
+                if let failure {
+                    Text(failure).font(.caption).foregroundStyle(.red)
+                }
+            } header: {
+                Text("Install")
+            } footer: {
+                Text("Install in Terminal runs this command and asks for your Mac password. Then try kw --help. The same command from the same terminal is not asked about again until the vault locks.")
             }
         }
         .formStyle(.grouped)

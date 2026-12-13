@@ -75,6 +75,10 @@ Plain search matches names, usernames, websites and text custom fields from two 
 
 Secret values are never searchable. Re-prompt-protected items also exclude notes and custom fields.
 
+## Command line
+
+`kw` lets a terminal, script or coding agent use vault items, confirmed with Touch ID. See [Command line](cli.md).
+
 ## Worth knowing
 
 - **Edits need a connection.** Offline access uses the encrypted cache. Sync runs after unlock and on window open if the last sync is over five minutes old.

@@ -676,8 +676,12 @@ final class VaultModel {
         BiometricCoordinator.shared.setBrowserEnabled(browserBiometricsEnabled)
     }
 
-    func unlockBiometrics() async {
-        guard !Task.isCancelled, phase == .locked, !isBusy, let accountHash, let accountId else { return }
+    /// `reason` completes the system's "Keywarden is trying to …" sentence; nil uses the app's own
+    /// unlock text. `connection` names the Touch ID slot, so a caller other than the lock screen
+    /// cancels only its own prompt. Returns whether this call unlocked the vault.
+    @discardableResult
+    func unlockBiometrics(reason: String? = nil, connection: UInt64 = BiometricCoordinator.appConnection) async -> Bool {
+        guard !Task.isCancelled, phase == .locked, !isBusy, let accountHash, let accountId else { return false }
         isBusy = true
         defer {
             if Task.isCancelled, phase == .locked,
@@ -690,7 +694,7 @@ final class VaultModel {
         let client = SDKClient.shared
         let enrollmentRead = Task.detached {
             BiometricCoordinator.shared.readAuthorizedEnrollment(
-                id: accountId, connection: BiometricCoordinator.appConnection, browser: false)
+                id: accountId, connection: connection, browser: false, reason: reason)
         }
         let snapshot: VaultSnapshot? = await withTaskCancellationHandler {
             guard var data = await enrollmentRead.value else {
@@ -724,13 +728,14 @@ final class VaultModel {
             return snapshot
         } onCancel: {
             enrollmentRead.cancel()
-            BiometricCoordinator.shared.cancel(BiometricCoordinator.appConnection)
+            BiometricCoordinator.shared.cancel(connection)
             client.invalidateSession()
         }
         guard let snapshot, !Task.isCancelled, generation == expected, phase == .locked,
-              self.accountId == accountId, self.accountHash == accountHash else { return }
+              self.accountId == accountId, self.accountHash == accountHash else { return false }
         accept(snapshot)
         refreshInBackground()
+        return true
     }
 
     private func refreshBiometricPreferences() {

@@ -6,6 +6,7 @@ import Security
 enum PeerIdentity {
     static let appID = "xyz.kuvshynov.Keywarden"
     static let helperID = "xyz.kuvshynov.Keywarden.NativeHost"
+    static let cliID = "xyz.kuvshynov.Keywarden.CLI"
 
     static func currentTeam() throws -> String {
         var code: SecCode?

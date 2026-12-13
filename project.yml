@@ -18,7 +18,15 @@ targets:
         excludes:
           - Keywarden.entitlements
       - path: Sources/IPCTransport
+      - path: Sources/CLIShared
     dependencies:
+      - target: kw
+        embed: true
+        link: false
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
       - target: keywarden-native-host
         embed: true
         link: false
@@ -70,6 +78,29 @@ targets:
         OTHER_CODE_SIGN_FLAGS: "$(inherited) --identifier xyz.kuvshynov.Keywarden.NativeHost"
         GENERATE_INFOPLIST_FILE: YES
         # Embedded in the app only; installing it too makes an archive generic, with no Developer ID export.
+        SKIP_INSTALL: YES
+      configs:
+        Release:
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+          ENABLE_HARDENED_RUNTIME: YES
+  kw:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Sources/CLI
+      - path: Sources/CLIShared
+      - path: Sources/IPCTransport
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.kuvshynov.Keywarden.CLI
+        PRODUCT_NAME: kw
+        DEVELOPMENT_TEAM: X6MQJZ5R84
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+        OTHER_LDFLAGS: "$(inherited) -lbsm"
+        OTHER_CODE_SIGN_FLAGS: "$(inherited) --identifier xyz.kuvshynov.Keywarden.CLI"
+        GENERATE_INFOPLIST_FILE: YES
+        # No entitlements: kw must stay outside the app's Keychain access group.
         SKIP_INSTALL: YES
       configs:
         Release:
