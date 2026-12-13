@@ -66,6 +66,8 @@ xcodebuild -project Keywarden.xcodeproj -scheme Keywarden \
   test -only-testing:KeywardenUITests
 ```
 
+The README's showcase GIF is recorded the same way: with the test server and the `TEST_RUNNER_BW_TEST_*` environment above, `scripts/record-showcase.sh` plays `ShowcaseTests` in a window and records it to `docs/screenshots/showcase.gif` (needs `ffmpeg` and Screen Recording permission; keep hands off while it runs).
+
 ## Install a local build
 
 ```sh

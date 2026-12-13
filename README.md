@@ -6,10 +6,7 @@
 
 Keywarden implements most, but not all, of the official Bitwarden client's functionality. It connects to Bitwarden cloud or self-hosted servers, with menu-bar access and Touch ID unlock for the official browser extension.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/window-dark.png">
-  <img src="docs/screenshots/window-light.png" alt="The Keywarden vault window: sidebar, item list and a login's details">
-</picture>
+<p align="center"><img src="docs/screenshots/showcase.gif" width="960" alt="Keywarden: searching the vault with the keyboard, opening a login and a card, the Quick Access bar listing an item's fields, and a kw command-line request waiting for Touch ID"></p>
 
 ## The vault, without the browser
 
