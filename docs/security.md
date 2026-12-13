@@ -10,6 +10,8 @@
 
 ## Command line (`kw`)
 
+How to use it: [Command line](cli.md).
+
 - Off by default. The switch is stored in the Keychain with the other security settings, so another app running as you can't turn it on.
 - Keywarden answers only a `kw` signed by the same team, checked from the kernel's audit token for the connecting process; `kw` checks the app the same way before sending anything. `kw` has no Keychain access and never sees the master password or the vault key.
 - Approval is per caller. The terminal session and process chain shown in the popup are read from the kernel, not from anything the client sends. The popup never takes keyboard focus, and unanswered requests time out after 90 seconds.
