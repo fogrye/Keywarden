@@ -154,12 +154,25 @@ final class AppSettings {
     var minimizeOnCopy: Bool {
         didSet { defaults.set(minimizeOnCopy, forKey: "minimizeOnCopy") }
     }
+    /// Ask for Touch ID as soon as the lock screen is in front, when it is set up.
+    var autoTouchID: Bool {
+        didSet { defaults.set(autoTouchID, forKey: "autoTouchID") }
+    }
     var showWebsiteIcons: Bool {
         didSet {
             defaults.set(showWebsiteIcons, forKey: "showWebsiteIcons")
             if !showWebsiteIcons { WebsiteIcons.shared.clear() }
         }
     }
+    /// Global shortcuts. Stored as JSON under the key; empty data means the user cleared it, and a
+    /// missing key means the default applies.
+    var quickAccessShortcut: KeyCombo? {
+        didSet { Self.store(quickAccessShortcut, "quickAccessShortcut", defaults); onShortcutsChange?() }
+    }
+    var showVaultShortcut: KeyCombo? {
+        didSet { Self.store(showVaultShortcut, "showVaultShortcut", defaults); onShortcutsChange?() }
+    }
+    var onShortcutsChange: (() -> Void)?
 
     // App
     var keepRunningInBackground: Bool {
@@ -211,7 +224,10 @@ final class AppSettings {
         clearClipboardSeconds = Self.clipboardChoices.contains { $0.seconds == snapshot.clearClipboardSeconds }
             ? snapshot.clearClipboardSeconds : 60
         minimizeOnCopy = Self.boolean(defaults, "minimizeOnCopy", fallback: false)
+        autoTouchID = Self.boolean(defaults, "autoTouchID", fallback: true)
         showWebsiteIcons = Self.boolean(defaults, "showWebsiteIcons", fallback: true)
+        quickAccessShortcut = Self.combo(defaults, "quickAccessShortcut", fallback: .quickAccessDefault)
+        showVaultShortcut = Self.combo(defaults, "showVaultShortcut", fallback: nil)
         let background = Self.boolean(defaults, "keepRunningInBackground", fallback: true)
         keepRunningInBackground = background
         // Earlier builds tied the icon to running in the background: menu bar when on, Dock when off.
@@ -268,6 +284,16 @@ final class AppSettings {
         case .onSystemLock: true
         case .minutes: lockOnSystemLock
         }
+    }
+
+    private static func combo(_ defaults: UserDefaults, _ key: String, fallback: KeyCombo?) -> KeyCombo? {
+        guard let data = defaults.data(forKey: key) else { return fallback }
+        if data.isEmpty { return nil }
+        return (try? JSONDecoder().decode(KeyCombo.self, from: data)) ?? fallback
+    }
+
+    private static func store(_ combo: KeyCombo?, _ key: String, _ defaults: UserDefaults) {
+        defaults.set(combo.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: key)
     }
 
     private static func boolean(_ defaults: UserDefaults, _ key: String, fallback: Bool) -> Bool {

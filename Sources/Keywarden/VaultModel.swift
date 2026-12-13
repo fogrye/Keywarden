@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -31,11 +32,26 @@ final class VaultModel {
     var phase: Phase = .loading {
         didSet {
             guard phase != oldValue else { return }
+            lockedAfterUse = phase == .locked && oldValue == .unlocked && !lockingOutOfSight && Self.vaultInFront
             // Generator history is secret: shown only while unlocked, and wiped on logout.
             GeneratorHistory.shared.sessionChanged(unlocked: phase == .unlocked, loggedOut: phase == .loggedOut)
             onPhaseChange?(phase)
         }
     }
+    /// The vault was open and then locked, rather than starting locked. A lock screen that takes
+    /// the vault's place in front of the user doesn't ask for Touch ID by itself.
+    private(set) var lockedAfterUse = false
+    /// The app is active with the vault's window up, so a lock now happens in front of the user. A
+    /// lock while it is closed or Keywarden is in the background shows the lock screen as new later.
+    /// Settings and the generator don't count: the vault isn't what the user is looking at.
+    private static var vaultInFront: Bool {
+        NSApp.isActive && NSApp.windows.contains { window in
+            let id = window.identifier?.rawValue ?? ""
+            return window.isVisible && !window.isMiniaturized && window.styleMask.contains(.titled)
+                && !(window is NSPanel) && !id.hasPrefix(WindowFront.settings) && !id.hasPrefix(WindowID.generator)
+        }
+    }
+    private var lockingOutOfSight = false
     var onPhaseChange: (@MainActor (Phase) -> Void)?
     /// Runs once the stored account identity and biometric preferences are known.
     var onReady: (@MainActor () -> Void)?
@@ -73,8 +89,8 @@ final class VaultModel {
     var exportRequested = false
     /// Asks the vault window to show the Import Data sheet (from the File menu).
     var importRequested = false
-    /// Where the vault window should move keyboard focus: asked by the menus (⌘F), a reopen, and
-    /// the search field, list and detail handing focus to each other. The pane it names takes it.
+    /// Where the vault window should move keyboard focus: asked by the menus (⌘F, also while the
+    /// window is closed), and the search field, list and detail handing focus to each other. The pane it names takes it.
     enum Pane: Equatable { case search, list, detail }
     var focusRequest: Pane?
     /// The item waiting for "Delete permanently?" (from the list, the detail or the Item menu).
@@ -133,6 +149,47 @@ final class VaultModel {
         item.name.localizedCaseInsensitiveContains(query)
             || item.subtitle.localizedCaseInsensitiveContains(query)
             || item.searchValues.contains { $0.localizedCaseInsensitiveContains(query) }
+    }
+
+    /// Quick Access and `kw list`: live items matching `query` by the vault's own search rules,
+    /// best first. Unlike the vault list it filters from one character, since the result count is capped.
+    static func quickMatches(_ items: [VaultItemSummary], folders: [VaultFolder], query: String,
+                             limit: Int = 50) -> [VaultItemSummary] {
+        let live = items.filter { !$0.deleted && !$0.archived }
+        let query = query.trimmingCharacters(in: .whitespaces)
+        let ranked: [(rank: Int, item: VaultItemSummary)]
+        if query.isEmpty {
+            ranked = live.map { (rank: 0, item: $0) }
+        } else if let body = AdvancedSearch.body(of: query) {
+            let advanced = AdvancedSearch(parsing: body)
+            let names = Dictionary(folders.map { ($0.id, $0.name) }) { first, _ in first }
+            ranked = live.compactMap { item -> (rank: Int, item: VaultItemSummary)? in
+                let matches: Bool
+                if body.isEmpty {
+                    matches = true
+                } else if let advanced {
+                    matches = advanced.matches(item, folderName: item.folderId.flatMap { names[$0] })
+                } else {
+                    matches = matchesPlain(item, body)
+                }
+                return matches ? (0, item) : nil
+            }
+        } else {
+            ranked = live.compactMap { item -> (rank: Int, item: VaultItemSummary)? in
+                if item.name.range(of: query, options: [.caseInsensitive, .diacriticInsensitive, .anchored]) != nil {
+                    return (0, item)
+                }
+                if item.name.localizedCaseInsensitiveContains(query) { return (1, item) }
+                return matchesPlain(item, query) ? (2, item) : nil
+            }
+        }
+        // A stable sort keeps the incoming (name) order within a rank and favourites first.
+        let ordered = ranked.enumerated().sorted { lhs, rhs in
+            if lhs.element.rank != rhs.element.rank { return lhs.element.rank < rhs.element.rank }
+            if lhs.element.item.favorite != rhs.element.item.favorite { return lhs.element.item.favorite }
+            return lhs.offset < rhs.offset
+        }
+        return ordered.prefix(limit).map(\.element.item)
     }
 
     func count(_ place: SidebarItem) -> Int {
@@ -339,13 +396,17 @@ final class VaultModel {
         refreshInBackground()
     }
 
-    func lock() async {
+    /// - Parameter outOfSight: the vault's window is going away, so the lock screen is new when it
+    ///   next shows, even if the closing window still reports itself visible.
+    func lock(outOfSight: Bool = false) async {
         guard phase != .locked || isBusy else { return }
         generation = SDKClient.shared.invalidateSession()
         BiometricCoordinator.shared.cancel()
         let previous = phase
         redact()
+        lockingOutOfSight = outOfSight
         phase = previous == .loggedOut ? .loggedOut : .locked
+        lockingOutOfSight = false
         do { try await SDKClient.shared.lock(); generation = SDKClient.shared.generation() }
         catch { errorMessage = error.localizedDescription }
     }

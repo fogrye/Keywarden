@@ -7,8 +7,7 @@ struct KeywardenApp: App {
 
     var body: some Scene {
         Window("Keywarden", id: WindowID.vault) {
-            RootView(model: delegate.model)
-                .movesToActiveSpace()
+            RootView(model: delegate.model, autoTouchID: delegate.settings.autoTouchID)
                 .onAppear { delegate.vaultWindowOpened() }
                 .onDisappear { delegate.vaultWindowClosed() }
         }
@@ -22,7 +21,6 @@ struct KeywardenApp: App {
 
         Window("Password Generator", id: WindowID.generator) {
             GeneratorView()
-                .movesToActiveSpace()
         }
         .windowResizability(.contentSize)
         // Floats above other apps' windows, so a generated value can be copied into any form.
@@ -31,8 +29,7 @@ struct KeywardenApp: App {
         .restorationBehavior(.disabled)
 
         Settings {
-            SettingsView(settings: delegate.settings, model: delegate.model)
-                .movesToActiveSpace()
+            SettingsView(settings: delegate.settings, model: delegate.model, hotkeys: delegate.hotkeys)
         }
 
         MenuBarExtra(isInserted: Bindable(delegate.settings).showsMenuBarIcon) {
@@ -106,6 +103,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let settings = AppSettings()
     let model = VaultModel()
     private(set) var openVault: (() -> Void)?
+    let hotkeys = GlobalHotkeys()
+    private(set) var quickAccess: QuickAccessController?
     private var autoLock: AutoLockController?
     private var activityMonitor: Any?
     private var listener: NativeSocketListener?
@@ -145,12 +144,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         self.autoLock = autoLock
-        model.onPhaseChange = { [weak self] phase in self?.autoLock?.setUnlocked(phase == .unlocked) }
+        model.onPhaseChange = { [weak self] phase in
+            self?.autoLock?.setUnlocked(phase == .unlocked)
+            // Locking must discard whatever the bar decrypted.
+            if phase != .unlocked { self?.quickAccess?.model.dropSecrets() }
+        }
         autoLock.setUnlocked(model.phase == .unlocked)
         // Firefox requests are answered only once the account identity and preferences are loaded,
         // so a cold launch by the native host never reports "not enabled" by mistake.
         if model.isReady { acceptConnections() } else { model.onReady = { [weak self] in self?.acceptConnections() } }
         installActivityMonitor()
+        quickAccess = QuickAccessController(vault: model, settings: settings) { [weak self] id in self?.showInVault(id) }
+        hotkeys.onPress = { [weak self] action in
+            switch action {
+            case .quickAccess: self?.quickAccess?.toggle()
+            case .showVault: self?.openVault?()
+            }
+        }
+        settings.onShortcutsChange = { [weak self] in self?.registerShortcuts() }
+        registerShortcuts()
         DistributedNotificationCenter.default().addObserver(
             forName: Self.showVaultNotification, object: nil, queue: .main
         ) { [weak self] _ in MainActor.assumeIsolated { self?.openVault?() } }
@@ -170,14 +182,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Keeps a scene's window opener for AppKit code. The menu bar icon and the main menu both
     /// provide one, so the vault can be opened whichever icon is shown.
-    /// Every way in (a reopen from Spotlight, Raycast or the Dock, a second launch, a launch) lands
-    /// ready to type a search, even when the vault was already in front.
+    /// Every way in (a reopen from Spotlight, Raycast or the Dock, a second launch, a launch) brings
+    /// the vault to the front without moving focus; ⌘F goes to search.
     func capture(_ openWindow: OpenWindowAction) {
         guard openVault == nil else { return }
-        openVault = { [model] in
+        openVault = {
             WindowFront.present(WindowID.vault) { openWindow(id: WindowID.vault) }
-            if model.phase == .unlocked, model.editor == nil { model.focusRequest = .search }
         }
+    }
+
+    /// Tests must not grab the global shortcuts on the developer's Mac.
+    private func registerShortcuts() {
+        guard !Self.isTestRun else { return }
+        hotkeys.set(settings.quickAccessShortcut, for: .quickAccess)
+        hotkeys.set(settings.showVaultShortcut, for: .showVault)
+    }
+
+    /// Opens the vault window, showing `id` when the vault is unlocked.
+    private func showInVault(_ id: String?) {
+        openVault?()
+        guard let id, model.phase == .unlocked else { return }
+        model.search = ""
+        model.show(.all)
+        model.select(id)
+        if model.editor == nil { model.focusRequest = .list }
+    }
+
+    private static var isTestRun: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return ["XCTestSessionIdentifier", "BW_TEST_NAMESPACE", "BW_UI_TEST_NAMESPACE"].contains { environment[$0] != nil }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -206,9 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Takes back browser connections another app replaces. Only the copy in Applications does, so
     /// tests and development builds never touch the real browsers' registrations.
     private func keepBrowserConnections() {
-        let environment = ProcessInfo.processInfo.environment
-        guard Installer.isInstalled, ["XCTestSessionIdentifier", "BW_TEST_NAMESPACE", "BW_UI_TEST_NAMESPACE"]
-            .allSatisfy({ environment[$0] == nil }) else { return }
+        guard Installer.isInstalled, !Self.isTestRun else { return }
         let connectionGuard = ConnectionGuard()
         connectionGuard.onReclaim = { _ in Task { @MainActor in BrowserScanner.shared.refresh() } }
         connectionGuard.start()
@@ -253,7 +284,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func vaultWindowClosed() {
         guard settings.lockOnWindowClose, !terminating else { return }
-        Task { await model.lock() }
+        Task { await model.lock(outOfSight: true) }
     }
 
     // MARK: Firefox listener
@@ -448,7 +479,7 @@ private struct VaultCommands: Commands {
 
 /// Actions on the selected item, so none needs the mouse: the list's context menu, the detail's
 /// toolbar and copy buttons. Copy shortcuts are Bitwarden Desktop's (⌘U, ⌘P, ⌘T). None uses a key
-/// that edits text, because the search field usually has focus and menu shortcuts reach the menu first.
+/// that edits text, because the search field can have focus and menu shortcuts reach the menu first.
 private struct ItemMenu: View {
     let model: VaultModel
 
@@ -532,46 +563,59 @@ private struct ItemMenu: View {
 enum WindowFront {
     static let settings = "com_apple_SwiftUI_Settings_window"
 
-    static func present(_ id: String, open: () -> Void) {
+    static func present(_ id: String, open: @escaping @MainActor () -> Void) {
+        var handedToDock = false
         // An accessory app's windows open behind the frontmost app, so become a regular app
         // before the window exists rather than after it gets focus.
-        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        if NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+            // A launcher activates Keywarden while it is still an accessory app, before asking it to
+            // reopen. AppKit then counts it as active and ignores another activation, but macOS keeps
+            // the previous app in front: ⌘Tab lists Keywarden last, and minimizing the window hands
+            // focus back to that app. Passing activation to the Dock lets the activation below count.
+            if NSApp.isActive,
+               let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first {
+                NSApp.yieldActivation(to: dock)
+                handedToDock = dock.activate()
+            }
+        }
+        // Since macOS 14 `NSApp.activate()` is only a request, which macOS refuses when a launcher
+        // starts Keywarden. `open` orders the window front and makes it key.
+        NSApp.activate(ignoringOtherApps: true)
+        guard handedToDock else { return show(id, open) }
+        // Activation goes to the Dock and comes back. A window already on screen meanwhile is drawn
+        // inactive and active again, and its sidebar flickers, so show it once Keywarden is back.
+        let pending = PendingPresentation()
+        pending.observer = NotificationCenter.default.addObserver(
+            forName: NSApplication.didBecomeActiveNotification, object: NSApp, queue: .main
+        ) { _ in MainActor.assumeIsolated { pending.finish { show(id, open) } } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // Activation never came back: ask again, so the window doesn't open behind another app.
+            pending.finish {
+                if !NSApp.isActive { NSApp.activate(ignoringOtherApps: true) }
+                show(id, open)
+            }
+        }
+    }
+
+    private static func show(_ id: String, _ open: () -> Void) {
         open()
-        // Since macOS 14 `NSApp.activate()` is only a request, and macOS refuses it when a
-        // launcher starts Keywarden, so the window opened behind the app in front.
-        NSApp.activate(ignoringOtherApps: true)
-        focus(id)
-        // A window opened for the first time is created on the next pass of the run loop.
-        DispatchQueue.main.async { focus(id) }
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }),
+           window.isMiniaturized {
+            window.deminiaturize(nil)
+        }
     }
 
-    private static func focus(_ id: String) {
-        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }) else { return }
-        if window.isMiniaturized { window.deminiaturize(nil) }
-        window.orderFrontRegardless()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
-    }
-}
+    /// Shows the window once, on whichever comes first: reactivation or the fallback timeout.
+    @MainActor private final class PendingPresentation {
+        var observer: NSObjectProtocol?
+        private var done = false
 
-extension View {
-    /// Reopening the window brings it to the Space you are on instead of switching to the Space
-    /// where it was last shown.
-    func movesToActiveSpace() -> some View {
-        background(ActiveSpaceWindow())
-    }
-}
-
-private struct ActiveSpaceWindow: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSView { WindowObserver() }
-    func updateNSView(_ view: NSView, context: Context) {}
-
-    private final class WindowObserver: NSView {
-        override func viewDidMoveToWindow() {
-            super.viewDidMoveToWindow()
-            guard let window else { return }
-            window.collectionBehavior.remove(.canJoinAllSpaces)
-            window.collectionBehavior.insert(.moveToActiveSpace)
+        func finish(_ show: () -> Void) {
+            guard !done else { return }
+            done = true
+            if let observer { NotificationCenter.default.removeObserver(observer) }
+            show()
         }
     }
 }

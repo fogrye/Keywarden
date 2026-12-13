@@ -1,10 +1,11 @@
 import Foundation
 
-/// Serializes calls into the Rust account core. Every request runs on one background queue.
+/// Forwards calls to the Rust account core. Requests run concurrently: the core orders the ones that
+/// change account state, while cached reads and an unlock never wait behind a sync that is stuck on the network.
 @MainActor
 final class SDKClient {
     static let shared = SDKClient()
-    private let queue = DispatchQueue(label: "xyz.kuvshynov.Keywarden.sdk", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "xyz.kuvshynov.Keywarden.sdk", qos: .userInitiated, attributes: .concurrent)
 
     private init() {}
 
