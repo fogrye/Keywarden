@@ -48,7 +48,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: Sources/Keywarden/Keywarden.entitlements
         OTHER_LDFLAGS: "$(inherited) -lbridge_ipc -lbsm"
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "0.1"
+        MARKETING_VERSION: "0.2"
         CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_CFBundleName: Keywarden
