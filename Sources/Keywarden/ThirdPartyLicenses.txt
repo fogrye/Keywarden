@@ -276,10 +276,10 @@ License v3.0, at the commit pinned in scripts/import-bitwarden-translations.py.
   ring 0.17.14  Apache-2.0 AND ISC  https://github.com/briansmith/ring
   rsa 0.10.0-rc.18  MIT OR Apache-2.0  https://github.com/RustCrypto/RSA
   rusqlite 0.40.2  MIT  https://github.com/rusqlite/rusqlite
-  rustls 0.23.45  Apache-2.0 OR ISC OR MIT  https://github.com/rustls/rustls
+  rustls 0.23.49  Apache-2.0 OR ISC OR MIT  https://github.com/rustls/rustls
   rustls-pki-types 1.15.1  MIT OR Apache-2.0  https://github.com/rustls/pki-types
   rustls-platform-verifier 0.7.1  MIT OR Apache-2.0  https://github.com/rustls/rustls-platform-verifier
-  rustls-webpki 0.103.15  ISC  https://github.com/rustls/webpki
+  rustls-webpki 0.103.17  ISC  https://github.com/rustls/webpki
   ryu 1.0.23  Apache-2.0 OR BSL-1.0  https://github.com/dtolnay/ryu
   salsa20 0.11.0  MIT OR Apache-2.0  https://github.com/RustCrypto/stream-ciphers
   schemars 1.2.2  MIT  https://github.com/GREsau/schemars
@@ -1524,7 +1524,7 @@ regex 1.13.1
 regex-automata 0.4.18
 regex-syntax 0.8.11
 rsa 0.10.0-rc.18
-rustls 0.23.45
+rustls 0.23.49
 security-framework 3.7.0
 security-framework-sys 2.17.0
 serde_with 3.24.0
@@ -7378,7 +7378,7 @@ THE SOFTWARE.
 
 ==============================================================================
 hyper-rustls 0.27.10
-rustls 0.23.45
+rustls 0.23.49
 ==============================================================================
 
 ISC License (ISC)
@@ -7399,7 +7399,7 @@ THIS SOFTWARE.
 
 ==============================================================================
 hyper-rustls 0.27.10
-rustls 0.23.45
+rustls 0.23.49
 ==============================================================================
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
@@ -10793,7 +10793,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-rustls-webpki 0.103.15
+rustls-webpki 0.103.17
 ==============================================================================
 
 Except as otherwise noted, this project is licensed under the following
