@@ -266,11 +266,15 @@ mod tests {
         }
     }
 
+    /// The e2e tests share the process-wide account state and test environment, so they run one at a time.
+    static E2E: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     /// End-to-end against a disposable server: `BW_E2E_SERVER=http://127.0.0.1:18088 cargo test e2e -- --ignored`.
     /// Registers a fresh account; never point it at a real account's server.
     #[test]
     #[ignore]
     fn e2e_items_round_trip_through_a_real_server() {
+        let _serial = E2E.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let Ok(server) = std::env::var("BW_E2E_SERVER") else { return };
         let root = std::env::temp_dir().join(format!("bw-e2e-{}", uuid::Uuid::new_v4()));
         unsafe {
@@ -699,6 +703,7 @@ mod tests {
     #[ignore]
     fn e2e_cached_vault_stays_usable_while_the_server_is_unreachable() {
         use std::{sync::{atomic::Ordering, mpsc}, thread, time::{Duration, Instant}};
+        let _serial = E2E.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
         let Ok(server) = std::env::var("BW_E2E_SERVER") else { return };
         let root = std::env::temp_dir().join(format!("bw-e2e-{}", uuid::Uuid::new_v4()));
         unsafe {
