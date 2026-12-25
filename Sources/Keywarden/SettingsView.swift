@@ -470,7 +470,7 @@ private struct BrowserSettings: View {
                 if !model.browserBiometricsEnabled, browsers.contains(where: { if case .this = $0.registration { false } else { true } }) {
                     Text("Turn on Touch ID in browsers above to connect a browser.")
                 }
-                Text("Works with the official Bitwarden extension in Firefox-based browsers (Firefox, Zen) and Chromium-based ones (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A browser’s previous connection is saved and restored when you disconnect it.")
+                Text("Works with the official Bitwarden extension in Ladybird, Firefox-based browsers (Firefox, Zen) and Chromium-based ones (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A browser’s previous connection is saved and restored when you disconnect it.")
             }
         }
         .formStyle(.grouped)
@@ -527,8 +527,10 @@ private struct BrowserSettings: View {
         if status.app == nil { return String(localized: "Not installed — still connected") }
         if !status.verifiable { return String(localized: "Signature can’t be verified") }
         if status.browser.family == .firefox, status.browser.id != "firefox",
+           !(status.browser.readsOwnManifestFirst && status.registration != .none),
            browsers.contains(where: { $0.browser.id == "firefox" && $0.registration != .none }) {
-            // Forks read Mozilla's shared registration first, so Firefox's connection decides.
+            // These browsers also read Mozilla's shared registration, so Firefox's connection
+            // decides, unless the browser reads its own first and has one.
             if case .this = browsers.first(where: { $0.browser.id == "firefox" })?.registration {
                 return String(localized: "Connected through Firefox’s registration")
             }

@@ -16,6 +16,8 @@ struct KnownBrowser: Identifiable, Hashable, Sendable {
     /// Requirements for parent processes that need no recorded pin. Only browsers whose signing
     /// was verified on a real install are listed, so their connection survives a missing pin file.
     let builtInRequirements: [String]
+    /// Firefox forks read Mozilla's shared registration before their own; Ladybird reads its own first.
+    var readsOwnManifestFirst = false
 
     func manifestURL(home: URL) -> URL {
         home.appendingPathComponent("Library/Application Support")
@@ -52,6 +54,12 @@ enum BrowserRegistry {
         KnownBrowser(id: "zen", name: "Zen", family: .firefox, bundleIDs: ["app.zen-browser.zen"],
                      supportPath: "zen",
                      builtInRequirements: [teamRequirement("9V5K9TP787", identifier: "app.zen-browser.zen")]),
+        // Not a Firefox fork, but it runs Firefox's extensions and launches their hosts the same way.
+        // Its hub process launches them; its page renderers share the team and must not qualify.
+        KnownBrowser(id: "ladybird", name: "Ladybird", family: .firefox, bundleIDs: ["org.ladybird.Ladybird"],
+                     supportPath: "Ladybird",
+                     builtInRequirements: [teamRequirement("KQT83NTQL8", identifier: "org.ladybird.Ladybird.ladybird-hub")],
+                     readsOwnManifestFirst: true),
         chromium("chrome", "Google Chrome", "com.google.Chrome", "Google/Chrome"),
         chromium("chrome-beta", "Google Chrome Beta", "com.google.Chrome.beta", "Google/Chrome Beta"),
         chromium("chrome-dev", "Google Chrome Dev", "com.google.Chrome.dev", "Google/Chrome Dev"),
@@ -92,9 +100,9 @@ enum BrowserRegistry {
                            pins: [String: String]) -> [(browser: KnownBrowser, requirements: [String])] {
         let browsers: [KnownBrowser]
         if arguments.count == 3, arguments[2] == firefoxExtensionID {
-            // Firefox forks such as Zen read Mozilla's shared registration before their own, so a
-            // launch through it may come from any Firefox-family browser; each is still held to
-            // its own signing requirement.
+            // Firefox forks and Ladybird also read Mozilla's shared registration, so a launch
+            // through it may come from any Firefox-family browser; each is still held to its own
+            // signing requirement.
             let shared = all.first { $0.id == "firefox" }.map { samePath($0.manifestURL(home: home).path, arguments[1]) } ?? false
             browsers = all.filter {
                 $0.family == .firefox && (shared || samePath($0.manifestURL(home: home).path, arguments[1]))

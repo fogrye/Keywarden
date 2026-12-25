@@ -8,7 +8,7 @@ Touch ID unlock for the official Bitwarden extension, without Bitwarden Desktop.
 
 With the vault unlocked, enable **Settings › Browsers › Unlock browsers with Touch ID**, then **Connect** the browser. Use **Replace…** if its connection belongs to another app. In the Bitwarden extension, enable **Unlock with biometrics**.
 
-Supported: Firefox, Zen, Chrome, Edge, Chromium, Brave, Arc, Vivaldi, Opera and Helium, including Firefox Developer Edition/Nightly and Chrome/Edge Beta, Dev and Canary. A browser needs a verifiable signature to connect. Firefox-family browsers can share Firefox's registration; Settings shows which connection takes precedence.
+Supported: Firefox, Zen, Ladybird (2026.52.0 or later), Chrome, Edge, Chromium, Brave, Arc, Vivaldi, Opera and Helium, including Firefox Developer Edition/Nightly and Chrome/Edge Beta, Dev and Canary. A browser needs a verifiable signature to connect. Zen and Ladybird can share Firefox's registration; Settings shows which connection takes precedence.
 
 ## Keep or remove the connection
 
