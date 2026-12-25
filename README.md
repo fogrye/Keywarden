@@ -18,7 +18,7 @@ Logins, cards, identities, notes, SSH keys, bank accounts, driver's licenses and
 
 Unlock Keywarden with Touch ID, a local PIN or your master password. Let the Bitwarden extension request its own Touch ID approval—even while the app's vault stays locked.
 
-Firefox, Zen, Chrome, Edge, Brave, Arc, Vivaldi, Opera and other supported Chromium browsers. Connections are managed in Settings, with the previous native host restored on disconnect.
+Firefox, Zen, Ladybird, Chrome, Edge, Brave, Arc, Vivaldi, Opera and other supported Chromium browsers. Connections are managed in Settings, with the previous native host restored on disconnect.
 
 ## Features
 

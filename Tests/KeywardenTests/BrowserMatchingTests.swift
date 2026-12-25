@@ -29,11 +29,13 @@ final class BrowserMatchingTests: XCTestCase {
 
     func testFirefoxFamilyIsMatchedByManifestPathIgnoringCase() {
         let firefox = "/Users/tester/Library/Application Support/Mozilla/NativeMessagingHosts/com.8bit.bitwarden.json"
-        // Zen launches through Mozilla's shared registration (seen on a real install).
-        XCTAssertEqual(ids([helper, firefox, BrowserRegistry.firefoxExtensionID]), ["firefox", "zen"])
+        // Zen and Ladybird launch through Mozilla's shared registration (seen on real installs).
+        XCTAssertEqual(ids([helper, firefox, BrowserRegistry.firefoxExtensionID]), ["firefox", "zen", "ladybird"])
         // The folder on disk is "zen"; Bitwarden writes "Zen"; the filesystem treats them alike.
         let zen = "/Users/tester/Library/Application Support/Zen/NativeMessagingHosts/com.8bit.bitwarden.json"
         XCTAssertEqual(ids([helper, zen, BrowserRegistry.firefoxExtensionID]), ["zen"])
+        let ladybird = "/Users/tester/Library/Application Support/Ladybird/NativeMessagingHosts/com.8bit.bitwarden.json"
+        XCTAssertEqual(ids([helper, ladybird, BrowserRegistry.firefoxExtensionID]), ["ladybird"])
     }
 
     func testFirefoxFormRejectsOtherExtensionsAndManifests() {
@@ -60,6 +62,27 @@ final class BrowserMatchingTests: XCTestCase {
                 var requirement: SecRequirement?
                 XCTAssertEqual(SecRequirementCreateWithString(text as CFString, [], &requirement), errSecSuccess, text)
             }
+        }
+    }
+
+    /// Ladybird's other processes, such as its page renderers, are signed by the same team but
+    /// never launch hosts.
+    func testOnlyLadybirdsHubMayLaunchTheHelper() throws {
+        let executables = "/Applications/Ladybird.app/Contents/MacOS"
+        guard FileManager.default.fileExists(atPath: executables + "/ladybird-hub") else {
+            throw XCTSkip("Ladybird isn't installed")
+        }
+        let requirements = try XCTUnwrap(BrowserRegistry.browser("ladybird")).builtInRequirements
+        for (name, accepted) in [("ladybird-hub", true), ("ladybird-render", false)] {
+            var code: SecStaticCode?
+            XCTAssertEqual(SecStaticCodeCreateWithPath(URL(fileURLWithPath: "\(executables)/\(name)") as CFURL, [], &code),
+                           errSecSuccess)
+            let satisfied = try requirements.contains { text in
+                var requirement: SecRequirement?
+                XCTAssertEqual(SecRequirementCreateWithString(text as CFString, [], &requirement), errSecSuccess)
+                return SecStaticCodeCheckValidity(try XCTUnwrap(code), [], requirement) == errSecSuccess
+            }
+            XCTAssertEqual(satisfied, accepted, name)
         }
     }
 

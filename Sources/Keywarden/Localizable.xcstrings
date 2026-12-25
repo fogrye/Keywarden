@@ -114092,216 +114092,216 @@
         }
       }
     },
-    "Works with the official Bitwarden extension in Firefox-based browsers (Firefox, Zen) and Chromium-based ones (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A browser’s previous connection is saved and restored when you disconnect it." : {
+    "Works with the official Bitwarden extension in Ladybird, Firefox-based browsers (Firefox, Zen) and Chromium-based ones (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A browser’s previous connection is saved and restored when you disconnect it." : {
       "localizations" : {
         "af" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Werk met die amptelike Bitwarden-uitbreiding in Firefox-gebaseerde blaaiers (Firefox, Zen) en Chromium-gebaseerde blaaiers (Chrome, Edge, Brave, Arc, Vivaldi, Opera). ’n Blaaier se vorige verbinding word bewaar en teruggestel wanneer u dit ontkoppel."
+            "value" : "Werk met die amptelike Bitwarden-uitbreiding in Ladybird, Firefox-gebaseerde blaaiers (Firefox, Zen) en Chromium-gebaseerde blaaiers (Chrome, Edge, Brave, Arc, Vivaldi, Opera). ’n Blaaier se vorige verbinding word bewaar en teruggestel wanneer u dit ontkoppel."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "يعمل مع إضافة Bitwarden الرسمية في المتصفحات المبنية على Firefox ‏(Firefox وZen) والمبنية على Chromium ‏(Chrome وEdge وBrave وArc وVivaldi وOpera). يُحفظ الاتصال السابق للمتصفح ويُستعاد عند قطع اتصاله."
+            "value" : "يعمل مع إضافة Bitwarden الرسمية في Ladybird والمتصفحات المبنية على Firefox ‏(Firefox وZen) والمبنية على Chromium ‏(Chrome وEdge وBrave وArc وVivaldi وOpera). يُحفظ الاتصال السابق للمتصفح ويُستعاد عند قطع اتصاله."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox əsaslı (Firefox, Zen) və Chromium əsaslı (Chrome, Edge, Brave, Arc, Vivaldi, Opera) brauzerlərdə rəsmi Bitwarden genişləndirməsi ilə işləyir. Brauzerin əvvəlki bağlantısı saxlanılır və onu ayıranda bərpa olunur."
+            "value" : "Ladybird, Firefox əsaslı (Firefox, Zen) və Chromium əsaslı (Chrome, Edge, Brave, Arc, Vivaldi, Opera) brauzerlərdə rəsmi Bitwarden genişləndirməsi ilə işləyir. Brauzerin əvvəlki bağlantısı saxlanılır və onu ayıranda bərpa olunur."
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Працуе з афіцыйным пашырэннем Bitwarden у браўзерах на аснове Firefox (Firefox, Zen) і Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Папярэдняе падключэнне браўзера захоўваецца і аднаўляецца, калі вы яго адключаеце."
+            "value" : "Працуе з афіцыйным пашырэннем Bitwarden у Ladybird і браўзерах на аснове Firefox (Firefox, Zen) і Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Папярэдняе падключэнне браўзера захоўваецца і аднаўляецца, калі вы яго адключаеце."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Работи с официалното разширение на Bitwarden в браузъри, базирани на Firefox (Firefox, Zen) и Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Предишната връзка на браузъра се запазва и възстановява, когато прекъснете връзката."
+            "value" : "Работи с официалното разширение на Bitwarden в Ladybird и в браузъри, базирани на Firefox (Firefox, Zen) и Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Предишната връзка на браузъра се запазва и възстановява, когато прекъснете връзката."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funguje s oficiálním rozšířením Bitwarden v prohlížečích založených na Firefoxu (Firefox, Zen) a Chromiu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Předchozí připojení prohlížeče se uloží a po odpojení obnoví."
+            "value" : "Funguje s oficiálním rozšířením Bitwarden v Ladybirdu a v prohlížečích založených na Firefoxu (Firefox, Zen) a Chromiu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Předchozí připojení prohlížeče se uloží a po odpojení obnoví."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funktioniert mit der offiziellen Bitwarden-Erweiterung in Firefox-basierten Browsern (Firefox, Zen) und Chromium-basierten Browsern (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Die vorherige Verbindung eines Browsers wird gesichert und beim Trennen wiederhergestellt."
+            "value" : "Funktioniert mit der offiziellen Bitwarden-Erweiterung in Ladybird sowie in Firefox-basierten Browsern (Firefox, Zen) und Chromium-basierten Browsern (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Die vorherige Verbindung eines Browsers wird gesichert und beim Trennen wiederhergestellt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funciona con la extensión oficial de Bitwarden en navegadores basados en Firefox (Firefox, Zen) y en Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La conexión anterior de un navegador se guarda y se restaura al desconectarlo."
+            "value" : "Funciona con la extensión oficial de Bitwarden en Ladybird y en navegadores basados en Firefox (Firefox, Zen) y en Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La conexión anterior de un navegador se guarda y se restaura al desconectarlo."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Töötab ametliku Bitwardeni laiendusega Firefoxi-põhistes (Firefox, Zen) ja Chromiumi-põhistes brauserites (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Brauseri eelmine ühendus salvestatakse ja taastatakse, kui selle ühenduse katkestad."
+            "value" : "Töötab ametliku Bitwardeni laiendusega Ladybirdis ning Firefoxi-põhistes (Firefox, Zen) ja Chromiumi-põhistes brauserites (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Brauseri eelmine ühendus salvestatakse ja taastatakse, kui selle ühenduse katkestad."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "با افزونهٔ رسمی Bitwarden در مرورگرهای مبتنی بر Firefox (Firefox، Zen) و مبتنی بر Chromium (Chrome، Edge، Brave، Arc، Vivaldi، Opera) کار می‌کند. اتصال قبلی مرورگر ذخیره می‌شود و هنگام قطع اتصال بازگردانده می‌شود."
+            "value" : "با افزونهٔ رسمی Bitwarden در Ladybird و مرورگرهای مبتنی بر Firefox (Firefox، Zen) و مبتنی بر Chromium (Chrome، Edge، Brave، Arc، Vivaldi، Opera) کار می‌کند. اتصال قبلی مرورگر ذخیره می‌شود و هنگام قطع اتصال بازگردانده می‌شود."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Toimii virallisen Bitwarden-laajennuksen kanssa Firefox-pohjaisissa selaimissa (Firefox, Zen) ja Chromium-pohjaisissa selaimissa (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Selaimen aiempi yhteys tallennetaan ja palautetaan, kun katkaiset sen yhteyden."
+            "value" : "Toimii virallisen Bitwarden-laajennuksen kanssa Ladybirdissä sekä Firefox-pohjaisissa selaimissa (Firefox, Zen) ja Chromium-pohjaisissa selaimissa (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Selaimen aiempi yhteys tallennetaan ja palautetaan, kun katkaiset sen yhteyden."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fonctionne avec l’extension Bitwarden officielle dans les navigateurs basés sur Firefox (Firefox, Zen) et sur Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La connexion précédente d’un navigateur est conservée et restaurée lorsque vous le déconnectez."
+            "value" : "Fonctionne avec l’extension Bitwarden officielle dans Ladybird et dans les navigateurs basés sur Firefox (Firefox, Zen) et sur Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La connexion précédente d’un navigateur est conservée et restaurée lorsque vous le déconnectez."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox-आधारित ब्राउज़र (Firefox, Zen) और Chromium-आधारित ब्राउज़र (Chrome, Edge, Brave, Arc, Vivaldi, Opera) में आधिकारिक Bitwarden एक्सटेंशन के साथ काम करता है। किसी ब्राउज़र का पिछला कनेक्शन सहेजा जाता है और उसे डिस्कनेक्ट करने पर पुनर्स्थापित हो जाता है।"
+            "value" : "Ladybird, Firefox-आधारित ब्राउज़र (Firefox, Zen) और Chromium-आधारित ब्राउज़र (Chrome, Edge, Brave, Arc, Vivaldi, Opera) में आधिकारिक Bitwarden एक्सटेंशन के साथ काम करता है। किसी ब्राउज़र का पिछला कनेक्शन सहेजा जाता है और उसे डिस्कनेक्ट करने पर पुनर्स्थापित हो जाता है।"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Radi sa službenim proširenjem Bitwarden u preglednicima temeljenima na Firefoxu (Firefox, Zen) i Chromiumu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Prethodna veza preglednika sprema se i vraća kad prekinete vezu."
+            "value" : "Radi sa službenim proširenjem Bitwarden u Ladybirdu i preglednicima temeljenima na Firefoxu (Firefox, Zen) i Chromiumu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Prethodna veza preglednika sprema se i vraća kad prekinete vezu."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "A hivatalos Bitwarden-bővítménnyel működik Firefox-alapú (Firefox, Zen) és Chromium-alapú (Chrome, Edge, Brave, Arc, Vivaldi, Opera) böngészőkben. A böngésző korábbi kapcsolata mentésre kerül, és leválasztáskor visszaáll."
+            "value" : "A hivatalos Bitwarden-bővítménnyel működik a Ladybirdben, valamint Firefox-alapú (Firefox, Zen) és Chromium-alapú (Chrome, Edge, Brave, Arc, Vivaldi, Opera) böngészőkben. A böngésző korábbi kapcsolata mentésre kerül, és leválasztáskor visszaáll."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Berfungsi dengan ekstensi resmi Bitwarden di browser berbasis Firefox (Firefox, Zen) dan berbasis Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Koneksi browser sebelumnya disimpan dan dipulihkan saat Anda memutuskannya."
+            "value" : "Berfungsi dengan ekstensi resmi Bitwarden di Ladybird serta browser berbasis Firefox (Firefox, Zen) dan berbasis Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Koneksi browser sebelumnya disimpan dan dipulihkan saat Anda memutuskannya."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funziona con l’estensione ufficiale di Bitwarden nei browser basati su Firefox (Firefox, Zen) e su Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La connessione precedente di un browser viene salvata e ripristinata quando lo scolleghi."
+            "value" : "Funziona con l’estensione ufficiale di Bitwarden in Ladybird e nei browser basati su Firefox (Firefox, Zen) e su Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). La connessione precedente di un browser viene salvata e ripristinata quando lo scolleghi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox ベースのブラウザ（Firefox、Zen）と Chromium ベースのブラウザ（Chrome、Edge、Brave、Arc、Vivaldi、Opera）の公式 Bitwarden 拡張機能で動作します。ブラウザの以前の接続は保存され、接続を解除すると復元されます。"
+            "value" : "Ladybird、Firefox ベースのブラウザ（Firefox、Zen）と Chromium ベースのブラウザ（Chrome、Edge、Brave、Arc、Vivaldi、Opera）の公式 Bitwarden 拡張機能で動作します。ブラウザの以前の接続は保存され、接続を解除すると復元されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox 기반 브라우저(Firefox, Zen) 및 Chromium 기반 브라우저(Chrome, Edge, Brave, Arc, Vivaldi, Opera)의 공식 Bitwarden 확장 프로그램과 함께 작동합니다. 브라우저의 이전 연결은 저장되며, 연결을 해제하면 복원됩니다."
+            "value" : "Ladybird, Firefox 기반 브라우저(Firefox, Zen) 및 Chromium 기반 브라우저(Chrome, Edge, Brave, Arc, Vivaldi, Opera)의 공식 Bitwarden 확장 프로그램과 함께 작동합니다. 브라우저의 이전 연결은 저장되며, 연결을 해제하면 복원됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Werkt met de officiële Bitwarden-extensie in browsers op basis van Firefox (Firefox, Zen) en Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). De vorige verbinding van een browser wordt bewaard en teruggezet als je de verbinding verbreekt."
+            "value" : "Werkt met de officiële Bitwarden-extensie in Ladybird en in browsers op basis van Firefox (Firefox, Zen) en Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). De vorige verbinding van een browser wordt bewaard en teruggezet als je de verbinding verbreekt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Działa z oficjalnym rozszerzeniem Bitwarden w przeglądarkach opartych na Firefoksie (Firefox, Zen) i na Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Poprzednie połączenie przeglądarki jest zachowywane i przywracane po rozłączeniu."
+            "value" : "Działa z oficjalnym rozszerzeniem Bitwarden w Ladybird oraz w przeglądarkach opartych na Firefoksie (Firefox, Zen) i na Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Poprzednie połączenie przeglądarki jest zachowywane i przywracane po rozłączeniu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funciona com a extensão oficial do Bitwarden em navegadores baseados no Firefox (Firefox, Zen) e no Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A conexão anterior de um navegador é salva e restaurada quando você o desconecta."
+            "value" : "Funciona com a extensão oficial do Bitwarden no Ladybird e em navegadores baseados no Firefox (Firefox, Zen) e no Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A conexão anterior de um navegador é salva e restaurada quando você o desconecta."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funciona com a extensão oficial do Bitwarden em navegadores baseados no Firefox (Firefox, Zen) e no Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A ligação anterior de um navegador é guardada e reposta quando o desliga."
+            "value" : "Funciona com a extensão oficial do Bitwarden no Ladybird e em navegadores baseados no Firefox (Firefox, Zen) e no Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). A ligação anterior de um navegador é guardada e reposta quando o desliga."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Работает с официальным расширением Bitwarden в браузерах на основе Firefox (Firefox, Zen) и Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Прежнее подключение браузера сохраняется и восстанавливается, когда вы его отключаете."
+            "value" : "Работает с официальным расширением Bitwarden в Ladybird и браузерах на основе Firefox (Firefox, Zen) и Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Прежнее подключение браузера сохраняется и восстанавливается, когда вы его отключаете."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Funguje s oficiálnym rozšírením Bitwarden v prehliadačoch založených na Firefoxe (Firefox, Zen) a Chromiu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Predchádzajúce pripojenie prehliadača sa uloží a po odpojení obnoví."
+            "value" : "Funguje s oficiálnym rozšírením Bitwarden v Ladybirde a v prehliadačoch založených na Firefoxe (Firefox, Zen) a Chromiu (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Predchádzajúce pripojenie prehliadača sa uloží a po odpojení obnoví."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ради са званичним Bitwarden проширењем у прегледачима заснованим на Firefox-у (Firefox, Zen) и Chromium-у (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Претходна веза прегледача се чува и враћа када прекинете везу."
+            "value" : "Ради са званичним Bitwarden проширењем у Ladybird-у и прегледачима заснованим на Firefox-у (Firefox, Zen) и Chromium-у (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Претходна веза прегледача се чува и враћа када прекинете везу."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Fungerar med det officiella Bitwarden-tillägget i Firefox-baserade webbläsare (Firefox, Zen) och Chromium-baserade (Chrome, Edge, Brave, Arc, Vivaldi, Opera). En webbläsares tidigare anslutning sparas och återställs när du kopplar från den."
+            "value" : "Fungerar med det officiella Bitwarden-tillägget i Ladybird samt i Firefox-baserade webbläsare (Firefox, Zen) och Chromium-baserade (Chrome, Edge, Brave, Arc, Vivaldi, Opera). En webbläsares tidigare anslutning sparas och återställs när du kopplar från den."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox அடிப்படையிலான உலாவிகள் (Firefox, Zen), Chromium அடிப்படையிலான உலாவிகள் (Chrome, Edge, Brave, Arc, Vivaldi, Opera) ஆகியவற்றில் அதிகாரப்பூர்வ Bitwarden நீட்டிப்புடன் செயல்படும். உலாவியின் முந்தைய இணைப்பு சேமிக்கப்பட்டு, நீங்கள் துண்டிக்கும்போது மீட்டமைக்கப்படும்."
+            "value" : "Ladybird, Firefox அடிப்படையிலான உலாவிகள் (Firefox, Zen), Chromium அடிப்படையிலான உலாவிகள் (Chrome, Edge, Brave, Arc, Vivaldi, Opera) ஆகியவற்றில் அதிகாரப்பூர்வ Bitwarden நீட்டிப்புடன் செயல்படும். உலாவியின் முந்தைய இணைப்பு சேமிக்கப்பட்டு, நீங்கள் துண்டிக்கும்போது மீட்டமைக்கப்படும்."
           }
         },
         "te" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox ఆధారిత బ్రౌజర్‌లలో (Firefox, Zen) మరియు Chromium ఆధారిత బ్రౌజర్‌లలో (Chrome, Edge, Brave, Arc, Vivaldi, Opera) అధికారిక Bitwarden ఎక్స్‌టెన్షన్‌తో పని చేస్తుంది. బ్రౌజర్ మునుపటి కనెక్షన్ సేవ్ చేయబడుతుంది, దాన్ని డిస్‌కనెక్ట్ చేసినప్పుడు పునరుద్ధరించబడుతుంది."
+            "value" : "Ladybirdలో, Firefox ఆధారిత బ్రౌజర్‌లలో (Firefox, Zen) మరియు Chromium ఆధారిత బ్రౌజర్‌లలో (Chrome, Edge, Brave, Arc, Vivaldi, Opera) అధికారిక Bitwarden ఎక్స్‌టెన్షన్‌తో పని చేస్తుంది. బ్రౌజర్ మునుపటి కనెక్షన్ సేవ్ చేయబడుతుంది, దాన్ని డిస్‌కనెక్ట్ చేసినప్పుడు పునరుద్ధరించబడుతుంది."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ใช้งานได้กับส่วนขยาย Bitwarden อย่างเป็นทางการในเบราว์เซอร์ที่ใช้ Firefox (Firefox, Zen) และที่ใช้ Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera) การเชื่อมต่อก่อนหน้าของเบราว์เซอร์จะถูกบันทึกไว้และกู้คืนเมื่อคุณยกเลิกการเชื่อมต่อ"
+            "value" : "ใช้งานได้กับส่วนขยาย Bitwarden อย่างเป็นทางการใน Ladybird และเบราว์เซอร์ที่ใช้ Firefox (Firefox, Zen) และที่ใช้ Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera) การเชื่อมต่อก่อนหน้าของเบราว์เซอร์จะถูกบันทึกไว้และกู้คืนเมื่อคุณยกเลิกการเชื่อมต่อ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Firefox tabanlı (Firefox, Zen) ve Chromium tabanlı (Chrome, Edge, Brave, Arc, Vivaldi, Opera) tarayıcılarda resmi Bitwarden uzantısıyla çalışır. Bir tarayıcının önceki bağlantısı saklanır ve bağlantısını kestiğinizde geri yüklenir."
+            "value" : "Ladybird ile Firefox tabanlı (Firefox, Zen) ve Chromium tabanlı (Chrome, Edge, Brave, Arc, Vivaldi, Opera) tarayıcılarda resmi Bitwarden uzantısıyla çalışır. Bir tarayıcının önceki bağlantısı saklanır ve bağlantısını kestiğinizde geri yüklenir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Працює з офіційним розширенням Bitwarden у браузерах на основі Firefox (Firefox, Zen) і Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Попереднє з’єднання браузера зберігається й відновлюється, коли ви його від’єднуєте."
+            "value" : "Працює з офіційним розширенням Bitwarden у Ladybird і браузерах на основі Firefox (Firefox, Zen) і Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Попереднє з’єднання браузера зберігається й відновлюється, коли ви його від’єднуєте."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Hoạt động với tiện ích mở rộng Bitwarden chính thức trên các trình duyệt dựa trên Firefox (Firefox, Zen) và dựa trên Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Kết nối trước đây của trình duyệt được lưu lại và sẽ được khôi phục khi bạn ngắt kết nối."
+            "value" : "Hoạt động với tiện ích mở rộng Bitwarden chính thức trên Ladybird và các trình duyệt dựa trên Firefox (Firefox, Zen) và dựa trên Chromium (Chrome, Edge, Brave, Arc, Vivaldi, Opera). Kết nối trước đây của trình duyệt được lưu lại và sẽ được khôi phục khi bạn ngắt kết nối."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "适用于基于 Firefox 的浏览器（Firefox、Zen）和基于 Chromium 的浏览器（Chrome、Edge、Brave、Arc、Vivaldi、Opera）中的官方 Bitwarden 扩展。浏览器之前的连接会被保存，并在断开连接时恢复。"
+            "value" : "适用于 Ladybird、基于 Firefox 的浏览器（Firefox、Zen）和基于 Chromium 的浏览器（Chrome、Edge、Brave、Arc、Vivaldi、Opera）中的官方 Bitwarden 扩展。浏览器之前的连接会被保存，并在断开连接时恢复。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "適用於以 Firefox 為基礎的瀏覽器（Firefox、Zen）和以 Chromium 為基礎的瀏覽器（Chrome、Edge、Brave、Arc、Vivaldi、Opera）中的官方 Bitwarden 擴充功能。瀏覽器先前的連線會被儲存，並在中斷連線時還原。"
+            "value" : "適用於 Ladybird、以 Firefox 為基礎的瀏覽器（Firefox、Zen）和以 Chromium 為基礎的瀏覽器（Chrome、Edge、Brave、Arc、Vivaldi、Opera）中的官方 Bitwarden 擴充功能。瀏覽器先前的連線會被儲存，並在中斷連線時還原。"
           }
         }
       }

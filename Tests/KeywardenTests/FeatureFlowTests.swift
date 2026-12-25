@@ -379,6 +379,32 @@ final class BrowserSettingsFlowTests: XCTestCase {
         XCTAssertFalse(scanner.isScanning)
     }
 
+    /// Ladybird uses its own registration when it has one, and Firefox's otherwise.
+    func testLadybirdsOwnRegistrationTakesPrecedenceOverFirefoxs() async throws {
+        let firefox = try XCTUnwrap(BrowserRegistry.browser("firefox"))
+        let ladybird = try XCTUnwrap(BrowserRegistry.browser("ladybird"))
+        let app = Bundle.main.bundleURL
+        func texts(_ registration: Installer.Registration) async throws -> [String] {
+            let scan = Installer.Scan(browsers: [
+                Installer.BrowserStatus(browser: firefox, app: app, registration: .other(path: "/Applications/Bitwarden.app/proxy"),
+                                        hasBackup: false, verifiable: true),
+                Installer.BrowserStatus(browser: ladybird, app: app, registration: registration,
+                                        hasBackup: false, verifiable: true),
+            ], outdated: false, elsewhere: false)
+            let hosted = HostedWindow(SettingsView(settings: try settings(), model: VaultModel(), tab: .browsers,
+                                                   scanner: BrowserScanner { scan }),
+                                      size: NSSize(width: 560, height: 600))
+            defer { hosted.close() }
+            return try await hosted.tree(containing: "Used by Bitwarden Desktop").texts
+        }
+        let shared = "Uses Firefox’s registration, which belongs to another app"
+        let own = try await texts(.this(app: app))
+        XCTAssertTrue(own.contains("Connected"), "\(own)")
+        XCTAssertFalse(own.contains(shared), "\(own)")
+        let fallback = try await texts(.none)
+        XCTAssertTrue(fallback.contains(shared), "\(fallback)")
+    }
+
     /// Asking again during a scan runs exactly one more; opening the tab during a scan adds none.
     func testRefreshDuringScanRunsOnceMore() async throws {
         let count = OSAllocatedUnfairLock(initialState: 0)
